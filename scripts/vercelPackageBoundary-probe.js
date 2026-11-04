@@ -73,15 +73,15 @@ const ROOT = path.join(__dirname, '..');
 const IGNORE_FILE = '.vercelignore';
 const VERCEL_JSON_FILE = 'vercel.json';
 
-/* Independent exact-byte authority for the dashboard announcement-link correction.
-   The October 20 published fingerprints remain dated release evidence in
-   docs/session-retry-log-pairing-release-2026-10-20.md and the room release note.
+/* Independent exact-byte authority for the November 4 local Node 24 candidate.
+   Only the two root package manifests differ from released source 59aaf6b.
+   Published fingerprints remain dated evidence in their release notes/receipts.
    Keep this pin local to the standalone probe so a coordinated documentation
    or quality-gate edit cannot silently bless changed deployable bytes. */
 const EXPECTED_PACKAGE_INVENTORY = Object.freeze({
   files: 217,
   bytes: 8670034,
-  sha256: '7fdad589de7b3d680dbc26de2469e5148ba8aeac999df2fd7f67857e67cd42f2',
+  sha256: '89e1a8496a2bf5796d720b1a6a725058533c9489b4f94c44b3647e512da796b2',
 });
 
 /* M12.P1-R8 label correction.

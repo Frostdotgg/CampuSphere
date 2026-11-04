@@ -1984,13 +1984,14 @@ const R6_VIEW_EXPECTATIONS = Object.freeze([
   ['views/vr-route.ejs', ['/vendor/pannellum/pannellum.js', '/vendor/pannellum/pannellum.css']],
 ]);
 
-/* Reviewed package-manifest bytes after the July 26 dependency-security
-   remediation and the subsequent repair-script entry. Normalize checkout
+/* Reviewed package-manifest bytes after the November 4 Node 24 selection.
+   All 127 locked dependency records retain their reviewed versions/integrities.
+   Normalize checkout
    line endings before hashing so this pin is stable across Git platforms.
    The manifest pins EJS 6.0.1 and the lockfile removes the vulnerable
    jake/filelist/minimatch/brace-expansion production chain. */
-const REVIEWED_PACKAGE_JSON_SHA256 = '4fc68eb307c3a636a7fc166613cd2baa97755c864644113b2306fb58f1d1256b';
-const REVIEWED_PACKAGE_LOCK_SHA256 = 'ad1a378b8b46a049af7f8543d9ea0561ef91082c2d49d73be2d4178f397f68ca';
+const REVIEWED_PACKAGE_JSON_SHA256 = 'b5f35eac10ad43e2b37611f3bb02f51996eec78f45163792f8a69c8d50e5eec7';
+const REVIEWED_PACKAGE_LOCK_SHA256 = '9e78e5ee8c333045919e3804928e4f396a452b8d4c60bc398c40f3b13b8c4ba0';
 
 /** PURE: do the manifest's recorded versions equal the expected pinned set? */
 function r6VersionsMatch(versions, expected) {

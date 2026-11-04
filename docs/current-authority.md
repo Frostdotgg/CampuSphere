@@ -119,6 +119,24 @@ commit, push or deployment. Report and stop after grounding; wait for the owner'
 focused task. No new product task is selected. Detailed reading order, source map,
 sanitized receipts, limitations and copyable prompts are in the two current docs.
 
+## Authorized Node 24 staged release — November 4, 2026
+
+The owner reviewed the focused local Node 24 implementation and verification
+in [docs/node24-runtime-pin-2026-11-04.md](node24-runtime-pin-2026-11-04.md).
+The follow-up review was by the author, not an independent reviewer. The owner
+separately authorized one scoped seven-file commit, a normal main push and
+acceptance of the resulting unpromoted Node 24 build. Publication and staged
+acceptance are pending; final identities and outcomes belong in the external
+receipt. The candidate selects Node 24.x for the application and offline-map
+publisher; its fingerprint is separate from released runtime 59aaf6b above.
+Live preflight confirmed that the normal domain still serves that deployment,
+whose /index function metadata selects Node.js 24.x. This is not an executed
+patch-version observation or fresh application acceptance. Automatic Production
+domain assignment remains disabled. Publisher verification requires the first
+applicable scheduled Node 24 run; it remains pending until observed. No manual
+dispatch, settings change or Production promotion is authorized. The dated
+handoff and release observations remain historical and grant no future approval.
+
 ## Focused feature reading index
 
 Read each note's November 4 status first; its original body remains dated history.
