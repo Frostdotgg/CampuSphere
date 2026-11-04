@@ -1,5 +1,825 @@
+<!-- NOVEMBER 4 AUTHORITY START -->
+## Current handoff authority — November 4, 2026
+
+Read docs/current-authority.md and docs/session-handoff-2026-11-04.md first;
+copy the current role prompt from docs/new-session-grounding-prompts.md.
+Runtime source 59aaf6b; October 27 Production acceptance is dated evidence,
+not fresh November 4 application verification. Documentation publication is
+a separately authorized scoped task; final identity/outcome is external.
+Older sections below are historical and grant no current or future approval.
+New sessions ground read-only, report and wait for a focused owner request.
+<!-- NOVEMBER 4 AUTHORITY END -->
+
+# CampuSphere New Session Grounding Prompts
+
+Last updated: 2026-11-04 (Asia/Manila)
+
+Copy exactly one complete current text block. The four blocks are independently
+usable; older prompts are preserved below under historical headings. The first
+turn grounds and waits; it authorizes no product work.
+
+## Current Release Continuity (2026-11-04 authority synchronization)
+
+Read docs/current-authority.md, docs/session-handoff-2026-11-04.md and the current
+role prompt in docs/new-session-grounding-prompts.md first. They supersede older
+current/candidate instructions; preserve those records as dated history.
+
+Source/Git inspection on November 4 found clean main, empty index, no stashes and
+HEAD/local main/origin/main/remote main at
+59aaf6b6d84523edc77026a17bc16640c5f68456. This is the released runtime source,
+not a claim that a later documentation commit has the same SHA. Recompute live
+Git truth. This synchronization is authorized for local review, one scoped
+documentation/checker commit and normal main push after publishing preflight.
+An automatic unpromoted build is allowed; no manual deployment or Production
+promotion is authorized. Final documentation SHA and push/build outcome belong
+in the external receipt; do not invent them or assume publication succeeded.
+This authorization does not carry forward to new sessions.
+
+October 27 dated evidence: Production acceptance passed for
+dpl_FZpxJ4VtLoGw1oMBaWBfkmwcgZnu at https://campusphere-cspc.vercel.app,
+using source 59aaf6b. This is not fresh November 4 application acceptance.
+The then-verified recovery target was dpl_UwKPVXwxtFr1WQ94BFecpCATLi4p /
+984682b467027d9ccec06832fd2de207cbbaa9a4, which retains the announcement-link
+defect. Rollback readiness verified; live rollback not rehearsed. Recheck current
+assignment, settings and Hobby recovery eligibility before any future release.
+Automatic Production domain assignment was disabled; protection was unchanged.
+The narrowly authorized publishing preflight is not a new application test.
+
+Current runtime: 217 files / 8,670,034 bytes, SHA-256
+7fdad589de7b3d680dbc26de2469e5148ba8aeac999df2fd7f67857e67cd42f2.
+Stylesheet v14; shell v61; exactly 21 shell assets; guide format unchanged.
+Supabase migration sources run through 0030. Owner-applied 0030 is supported by
+the October 24 backup/migration/preservation receipt; no migration is authorized
+by this handoff. Supabase/PostgreSQL stores Production data and Express sessions;
+MySQL remains local/fallback/rehearsal. Express sessions, bcrypt and Google OAuth
+are used; Supabase Auth is not used.
+
+Editable instructions are released: four independent Vehicle/Walking entry/exit
+lists. Vehicle entry remains in campus_route_steps; the other three use
+campus_route_instruction_lists. Destination IDs and unique gate-route resolution
+prevent cross-building guesses. Online and new offline guides share resolution;
+empty and unavailable instructions differ. Never copy between modes or reverse
+instruction wording automatically. Real campus directions remain deferred.
+
+The building-list-first online/offline map removed the planner form while keeping
+search, filters, destination/return actions, instructions, metrics, geometry,
+VR links, cancellation and Clear Route. Mobile sheets close for current successful
+directions and restore visible focus. The map boundary remains 768px. Protected
+basemap downloads use same-origin credentials and redirect rejection with byte/hash
+checks and atomic replacement. The offline popup is a body-level overlay.
+
+Announcements render escaped plain text with independent inline disclosures,
+paragraphs and department filtering; Overview previews remain. Navbar compact
+mode is at 1400 CSS pixels and below, with full branding and menu/focus behavior.
+Admin campus-map has Buildings and Routes & Campus Graph, with Routes, Vehicle 2D
+Routes, Walking 2D Routes and Nodes, ten-record pagination and independent state.
+The Vehicle editor keeps its header/Close above the scrolling form.
+
+Guests receive no News section, serialized articles or announcement notifications.
+Guest Events/Home/bell require exact university-wide department and Everyone or
+Guests audience, filtered before limits. Announcements are [] and their link null.
+News write audiences are all, student-cspc, instructor and admin; legacy Guest News
+requires deliberate reassignment on save. Events still support Guests. Instructor
+?section=announcements and Student ?section=news now render the validated section;
+Guest historical News links and invalid/unavailable sections open Overview.
+Department Administrators remain restricted to /admin/news and required operations;
+main Administrators manage accounts. Existing audience/draft privacy is retained.
+
+Preserve scheduling retirement, room descriptions, legacy-reference deletion guards,
+VR Guest visibility, session revocation and retry/lifetime safeguards. Retired
+cleanup still needs separate authorization. Keep 2,000 ms per attempt, two attempts,
+200 ms retry delay and bounded operation/outcome pairing; cloud reliability is not
+guaranteed. No account, content, schema, dependency or deployment-setting change
+belongs to this synchronization.
+
+October 27 focused checks: 1,822 assertions; Docker HTTP 54/54, reported separately;
+actual Chrome 200% observations passed and zoom was restored. Staged watch lasted
+616.604 seconds; Production closing watch 613.942 seconds, with sampled visible
+Warning/Error/Fatal 0/0/0. These are dated bounded results, not today's test totals.
+They are not a full npm test/QA pass. No stored guide existed in the inspected profile, so
+live existing-guide readability was unavailable; isolated compatibility passed.
+Keep the interrupted staging /login 500 with unverified cause, build warnings,
+browser load/input observations, floating-theme overlap and Walking wording limits.
+The earlier disabled rollback-menu conclusion was corrected by project-overview
+confirmation; preserve both observations with their dates. Temporary release posts
+were cleaned up in their own receipts; this handoff authorizes no further cleanup.
+
+IndexedDB holds explicitly downloaded guide/PMTiles data; Cache Storage is shell-only.
+Guide download/update is a connected, signed-in, user-selected action. News/events,
+private/session data and VR/panoramas are excluded. Rollback does not revert device
+caches or guides. Preserve owner sessions/storage; never clear them automatically.
+
+For later authorized local work, reuse docker-compose.testing.yml and the designated
+protected environment file without reading it. Treat selected Supabase as shared;
+localhost is not isolation. Reuse existing labelled disposable fixtures for writes;
+create no additional container set. Do not repair workspace dependencies automatically.
+Keep one writer; preserve protected files, ignored output, exclusions and evidence.
+Never read environment files, credentials, cookies or private database backups.
+
+New sessions inventory actual tools/MCPs/skills from metadata and read applicable
+skill instructions; do not assume Claude Code and Codex share capabilities.
+Inventory is not service-access authorization. Initial grounding is read-only local
+source/Git including remote-main lookup: no tests, servers, containers, browser,
+database/vendor access, editing, dependency repair, delegation, cross-thread messages,
+commit, push or deployment. Report and stop after grounding; wait for the owner's
+focused task. No new product task is selected. Detailed reading order, source map,
+sanitized receipts, limitations and copyable prompts are in the two current docs.
+
+## Codex Grounding Prompt
+
+```text
+You are Codex, starting a fresh CampuSphere continuity session.
+Ground, report and wait; do not implement or perform a code review in this turn.
+
+Discover the repository root; do not assume an owner-specific path in a clone.
+Inventory tools, MCPs/connectors and skills actually available from metadata.
+Read applicable skill instructions completely before using them. File/Git tools
+suffice for grounding. Do not assume Codex and Claude Code share integrations,
+connections, sessions or credentials. Missing capabilities are reported, not installed.
+Inventory is not permission to open a browser/database/vendor service. Later scoped
+work may use code-reviewer for review, applicable frontend skills for UI, and the
+installed computer-use instructions for native Windows work; use service connectors
+when sufficient and check current technical documentation when versions matter.
+
+Read-only Git verification: repository root, branch, full HEAD, local main, cached
+origin/main, remote main with git ls-remote origin refs/heads/main, ahead/behind,
+index/worktree/untracked paths and stashes. Do not fetch, pull, switch, reset, clean
+or stage. The runtime source is 59aaf6b; a documentation-only successor may have a
+different HEAD. Recompute rather than assuming publication succeeded or is pending.
+If pending changes exist, report and preserve them; do not review/fix the diff.
+
+This first turn is read-only and context-only. Do not run tests/QA/probes, start
+servers or containers, access browser/database/vendor services, edit, repair
+dependencies, delegate, message other threads, commit, push, deploy or issue GO/NO-GO.
+Never read, print, summarize, compare or package environment files, credentials,
+cookies, session values or private database backups. Preserve owner sessions/guides,
+protected documents, ignored output, dependencies, exclusions and external evidence.
+Keep one writer; future actions require a focused owner task, not old approvals.
+
+Read in order, without executing source:
+1. docs/current-authority.md and docs/session-handoff-2026-11-04.md, current sections first.
+2. AGENTS.md, CLAUDE.md, CODEX_HANDOFF.md, CLAUDE_HANDOFF.md, plan.md and ROADMAP.md.
+3. The eight focused feature notes listed in the current-authority feature index.
+4. README.md; docs/deployment.md; docs/security-checklist.md; docs/test-evidence.md;
+   docs/thesis-teammate-handoff.md; database/supabase/README.md and
+   database/supabase/REPOSITORY_BOUNDARIES.md; package.json; package-lock.json;
+   .vercelignore; .gitattributes; docker-compose.testing.yml. Skip environment files.
+5. Follow the handoff source map: dashboard/controller/data/notification visibility;
+   instruction resolver and legacy/new storage; map/offline/admin workspaces;
+   session/auth/security boundaries and migration sources. Read only relevant source.
+
+Essential current context follows. This context describes recorded work, not
+authorization to repeat release operations.
+
+Current Release Continuity (2026-11-04 authority synchronization)
+
+Read docs/current-authority.md, docs/session-handoff-2026-11-04.md and the current
+role prompt in docs/new-session-grounding-prompts.md first. They supersede older
+current/candidate instructions; preserve those records as dated history.
+
+Source/Git inspection on November 4 found clean main, empty index, no stashes and
+HEAD/local main/origin/main/remote main at
+59aaf6b6d84523edc77026a17bc16640c5f68456. This is the released runtime source,
+not a claim that a later documentation commit has the same SHA. Recompute live
+Git truth. This synchronization is authorized for local review, one scoped
+documentation/checker commit and normal main push after publishing preflight.
+An automatic unpromoted build is allowed; no manual deployment or Production
+promotion is authorized. Final documentation SHA and push/build outcome belong
+in the external receipt; do not invent them or assume publication succeeded.
+This authorization does not carry forward to new sessions.
+
+October 27 dated evidence: Production acceptance passed for
+dpl_FZpxJ4VtLoGw1oMBaWBfkmwcgZnu at https://campusphere-cspc.vercel.app,
+using source 59aaf6b. This is not fresh November 4 application acceptance.
+The then-verified recovery target was dpl_UwKPVXwxtFr1WQ94BFecpCATLi4p /
+984682b467027d9ccec06832fd2de207cbbaa9a4, which retains the announcement-link
+defect. Rollback readiness verified; live rollback not rehearsed. Recheck current
+assignment, settings and Hobby recovery eligibility before any future release.
+Automatic Production domain assignment was disabled; protection was unchanged.
+The narrowly authorized publishing preflight is not a new application test.
+
+Current runtime: 217 files / 8,670,034 bytes, SHA-256
+7fdad589de7b3d680dbc26de2469e5148ba8aeac999df2fd7f67857e67cd42f2.
+Stylesheet v14; shell v61; exactly 21 shell assets; guide format unchanged.
+Supabase migration sources run through 0030. Owner-applied 0030 is supported by
+the October 24 backup/migration/preservation receipt; no migration is authorized
+by this handoff. Supabase/PostgreSQL stores Production data and Express sessions;
+MySQL remains local/fallback/rehearsal. Express sessions, bcrypt and Google OAuth
+are used; Supabase Auth is not used.
+
+Editable instructions are released: four independent Vehicle/Walking entry/exit
+lists. Vehicle entry remains in campus_route_steps; the other three use
+campus_route_instruction_lists. Destination IDs and unique gate-route resolution
+prevent cross-building guesses. Online and new offline guides share resolution;
+empty and unavailable instructions differ. Never copy between modes or reverse
+instruction wording automatically. Real campus directions remain deferred.
+
+The building-list-first online/offline map removed the planner form while keeping
+search, filters, destination/return actions, instructions, metrics, geometry,
+VR links, cancellation and Clear Route. Mobile sheets close for current successful
+directions and restore visible focus. The map boundary remains 768px. Protected
+basemap downloads use same-origin credentials and redirect rejection with byte/hash
+checks and atomic replacement. The offline popup is a body-level overlay.
+
+Announcements render escaped plain text with independent inline disclosures,
+paragraphs and department filtering; Overview previews remain. Navbar compact
+mode is at 1400 CSS pixels and below, with full branding and menu/focus behavior.
+Admin campus-map has Buildings and Routes & Campus Graph, with Routes, Vehicle 2D
+Routes, Walking 2D Routes and Nodes, ten-record pagination and independent state.
+The Vehicle editor keeps its header/Close above the scrolling form.
+
+Guests receive no News section, serialized articles or announcement notifications.
+Guest Events/Home/bell require exact university-wide department and Everyone or
+Guests audience, filtered before limits. Announcements are [] and their link null.
+News write audiences are all, student-cspc, instructor and admin; legacy Guest News
+requires deliberate reassignment on save. Events still support Guests. Instructor
+?section=announcements and Student ?section=news now render the validated section;
+Guest historical News links and invalid/unavailable sections open Overview.
+Department Administrators remain restricted to /admin/news and required operations;
+main Administrators manage accounts. Existing audience/draft privacy is retained.
+
+Preserve scheduling retirement, room descriptions, legacy-reference deletion guards,
+VR Guest visibility, session revocation and retry/lifetime safeguards. Retired
+cleanup still needs separate authorization. Keep 2,000 ms per attempt, two attempts,
+200 ms retry delay and bounded operation/outcome pairing; cloud reliability is not
+guaranteed. No account, content, schema, dependency or deployment-setting change
+belongs to this synchronization.
+
+October 27 focused checks: 1,822 assertions; Docker HTTP 54/54, reported separately;
+actual Chrome 200% observations passed and zoom was restored. Staged watch lasted
+616.604 seconds; Production closing watch 613.942 seconds, with sampled visible
+Warning/Error/Fatal 0/0/0. These are dated bounded results, not today's test totals.
+They are not a full npm test/QA pass. No stored guide existed in the inspected profile, so
+live existing-guide readability was unavailable; isolated compatibility passed.
+Keep the interrupted staging /login 500 with unverified cause, build warnings,
+browser load/input observations, floating-theme overlap and Walking wording limits.
+The earlier disabled rollback-menu conclusion was corrected by project-overview
+confirmation; preserve both observations with their dates. Temporary release posts
+were cleaned up in their own receipts; this handoff authorizes no further cleanup.
+
+IndexedDB holds explicitly downloaded guide/PMTiles data; Cache Storage is shell-only.
+Guide download/update is a connected, signed-in, user-selected action. News/events,
+private/session data and VR/panoramas are excluded. Rollback does not revert device
+caches or guides. Preserve owner sessions/storage; never clear them automatically.
+
+For later authorized local work, reuse docker-compose.testing.yml and the designated
+protected environment file without reading it. Treat selected Supabase as shared;
+localhost is not isolation. Reuse existing labelled disposable fixtures for writes;
+create no additional container set. Do not repair workspace dependencies automatically.
+Keep one writer; preserve protected files, ignored output, exclusions and evidence.
+Never read environment files, credentials, cookies or private database backups.
+
+New sessions inventory actual tools/MCPs/skills from metadata and read applicable
+skill instructions; do not assume Claude Code and Codex share capabilities.
+Inventory is not service-access authorization. Initial grounding is read-only local
+source/Git including remote-main lookup: no tests, servers, containers, browser,
+database/vendor access, editing, dependency repair, delegation, cross-thread messages,
+commit, push or deployment. Report and stop after grounding; wait for the owner's
+focused task. No new product task is selected. Detailed reading order, source map,
+sanitized receipts, limitations and copyable prompts are in the two current docs.
+
+For later authorized localhost work, use docker-compose.testing.yml with
+C:/campusphere-secrets/campusphere-local-supabase.env; let Compose consume it without
+reading it. Use the startup/status/health workflow in the handoff. Shared Supabase
+is read-only for normal checks; localhost is not isolation. Reuse existing labelled
+disposable fixtures for synthetic writes; create no additional container set.
+
+On the owner machine, named sanitized receipts are referenced in the handoff under
+C:/Users/FROST.GG/.codex/backups/. Read only named relevant reports if available;
+do not open adjacent raw exports, SQL restore files or private backups. Missing
+receipts must be reported honestly.
+
+After reading, report: available/missing capabilities; current Git and documentation
+publication state; architecture and completed decisions; dated release/recovery
+identities and evidence classes; limitations, conflicts and missing evidence; and
+that no new product task is selected. Do not convert recorded checks into fresh
+Production acceptance. Report and stop after grounding; wait for the owner's focused
+task. Do not select or start a feature.
+```
+
+## Claude Code Grounding Prompt
+
+```text
+You are Claude Code, starting a fresh CampuSphere continuity session.
+Ground, report and wait; do not implement or perform a code review in this turn.
+
+Discover the repository root; do not assume an owner-specific path in a clone.
+Inventory tools, MCPs/connectors and skills actually available from metadata.
+Read applicable skill instructions completely before using them. File/Git tools
+suffice for grounding. Do not assume Codex and Claude Code share integrations,
+connections, sessions or credentials. Missing capabilities are reported, not installed.
+Inventory is not permission to open a browser/database/vendor service. Later scoped
+work may use code-reviewer for review, applicable frontend skills for UI, and the
+installed computer-use instructions for native Windows work; use service connectors
+when sufficient and check current technical documentation when versions matter.
+
+Read-only Git verification: repository root, branch, full HEAD, local main, cached
+origin/main, remote main with git ls-remote origin refs/heads/main, ahead/behind,
+index/worktree/untracked paths and stashes. Do not fetch, pull, switch, reset, clean
+or stage. The runtime source is 59aaf6b; a documentation-only successor may have a
+different HEAD. Recompute rather than assuming publication succeeded or is pending.
+If pending changes exist, report and preserve them; do not review/fix the diff.
+
+This first turn is read-only and context-only. Do not run tests/QA/probes, start
+servers or containers, access browser/database/vendor services, edit, repair
+dependencies, delegate, message other threads, commit, push, deploy or issue GO/NO-GO.
+Never read, print, summarize, compare or package environment files, credentials,
+cookies, session values or private database backups. Preserve owner sessions/guides,
+protected documents, ignored output, dependencies, exclusions and external evidence.
+Keep one writer; future actions require a focused owner task, not old approvals.
+
+Read in order, without executing source:
+1. docs/current-authority.md and docs/session-handoff-2026-11-04.md, current sections first.
+2. AGENTS.md, CLAUDE.md, CODEX_HANDOFF.md, CLAUDE_HANDOFF.md, plan.md and ROADMAP.md.
+3. The eight focused feature notes listed in the current-authority feature index.
+4. README.md; docs/deployment.md; docs/security-checklist.md; docs/test-evidence.md;
+   docs/thesis-teammate-handoff.md; database/supabase/README.md and
+   database/supabase/REPOSITORY_BOUNDARIES.md; package.json; package-lock.json;
+   .vercelignore; .gitattributes; docker-compose.testing.yml. Skip environment files.
+5. Follow the handoff source map: dashboard/controller/data/notification visibility;
+   instruction resolver and legacy/new storage; map/offline/admin workspaces;
+   session/auth/security boundaries and migration sources. Read only relevant source.
+
+Essential current context follows. This context describes recorded work, not
+authorization to repeat release operations.
+
+Current Release Continuity (2026-11-04 authority synchronization)
+
+Read docs/current-authority.md, docs/session-handoff-2026-11-04.md and the current
+role prompt in docs/new-session-grounding-prompts.md first. They supersede older
+current/candidate instructions; preserve those records as dated history.
+
+Source/Git inspection on November 4 found clean main, empty index, no stashes and
+HEAD/local main/origin/main/remote main at
+59aaf6b6d84523edc77026a17bc16640c5f68456. This is the released runtime source,
+not a claim that a later documentation commit has the same SHA. Recompute live
+Git truth. This synchronization is authorized for local review, one scoped
+documentation/checker commit and normal main push after publishing preflight.
+An automatic unpromoted build is allowed; no manual deployment or Production
+promotion is authorized. Final documentation SHA and push/build outcome belong
+in the external receipt; do not invent them or assume publication succeeded.
+This authorization does not carry forward to new sessions.
+
+October 27 dated evidence: Production acceptance passed for
+dpl_FZpxJ4VtLoGw1oMBaWBfkmwcgZnu at https://campusphere-cspc.vercel.app,
+using source 59aaf6b. This is not fresh November 4 application acceptance.
+The then-verified recovery target was dpl_UwKPVXwxtFr1WQ94BFecpCATLi4p /
+984682b467027d9ccec06832fd2de207cbbaa9a4, which retains the announcement-link
+defect. Rollback readiness verified; live rollback not rehearsed. Recheck current
+assignment, settings and Hobby recovery eligibility before any future release.
+Automatic Production domain assignment was disabled; protection was unchanged.
+The narrowly authorized publishing preflight is not a new application test.
+
+Current runtime: 217 files / 8,670,034 bytes, SHA-256
+7fdad589de7b3d680dbc26de2469e5148ba8aeac999df2fd7f67857e67cd42f2.
+Stylesheet v14; shell v61; exactly 21 shell assets; guide format unchanged.
+Supabase migration sources run through 0030. Owner-applied 0030 is supported by
+the October 24 backup/migration/preservation receipt; no migration is authorized
+by this handoff. Supabase/PostgreSQL stores Production data and Express sessions;
+MySQL remains local/fallback/rehearsal. Express sessions, bcrypt and Google OAuth
+are used; Supabase Auth is not used.
+
+Editable instructions are released: four independent Vehicle/Walking entry/exit
+lists. Vehicle entry remains in campus_route_steps; the other three use
+campus_route_instruction_lists. Destination IDs and unique gate-route resolution
+prevent cross-building guesses. Online and new offline guides share resolution;
+empty and unavailable instructions differ. Never copy between modes or reverse
+instruction wording automatically. Real campus directions remain deferred.
+
+The building-list-first online/offline map removed the planner form while keeping
+search, filters, destination/return actions, instructions, metrics, geometry,
+VR links, cancellation and Clear Route. Mobile sheets close for current successful
+directions and restore visible focus. The map boundary remains 768px. Protected
+basemap downloads use same-origin credentials and redirect rejection with byte/hash
+checks and atomic replacement. The offline popup is a body-level overlay.
+
+Announcements render escaped plain text with independent inline disclosures,
+paragraphs and department filtering; Overview previews remain. Navbar compact
+mode is at 1400 CSS pixels and below, with full branding and menu/focus behavior.
+Admin campus-map has Buildings and Routes & Campus Graph, with Routes, Vehicle 2D
+Routes, Walking 2D Routes and Nodes, ten-record pagination and independent state.
+The Vehicle editor keeps its header/Close above the scrolling form.
+
+Guests receive no News section, serialized articles or announcement notifications.
+Guest Events/Home/bell require exact university-wide department and Everyone or
+Guests audience, filtered before limits. Announcements are [] and their link null.
+News write audiences are all, student-cspc, instructor and admin; legacy Guest News
+requires deliberate reassignment on save. Events still support Guests. Instructor
+?section=announcements and Student ?section=news now render the validated section;
+Guest historical News links and invalid/unavailable sections open Overview.
+Department Administrators remain restricted to /admin/news and required operations;
+main Administrators manage accounts. Existing audience/draft privacy is retained.
+
+Preserve scheduling retirement, room descriptions, legacy-reference deletion guards,
+VR Guest visibility, session revocation and retry/lifetime safeguards. Retired
+cleanup still needs separate authorization. Keep 2,000 ms per attempt, two attempts,
+200 ms retry delay and bounded operation/outcome pairing; cloud reliability is not
+guaranteed. No account, content, schema, dependency or deployment-setting change
+belongs to this synchronization.
+
+October 27 focused checks: 1,822 assertions; Docker HTTP 54/54, reported separately;
+actual Chrome 200% observations passed and zoom was restored. Staged watch lasted
+616.604 seconds; Production closing watch 613.942 seconds, with sampled visible
+Warning/Error/Fatal 0/0/0. These are dated bounded results, not today's test totals.
+They are not a full npm test/QA pass. No stored guide existed in the inspected profile, so
+live existing-guide readability was unavailable; isolated compatibility passed.
+Keep the interrupted staging /login 500 with unverified cause, build warnings,
+browser load/input observations, floating-theme overlap and Walking wording limits.
+The earlier disabled rollback-menu conclusion was corrected by project-overview
+confirmation; preserve both observations with their dates. Temporary release posts
+were cleaned up in their own receipts; this handoff authorizes no further cleanup.
+
+IndexedDB holds explicitly downloaded guide/PMTiles data; Cache Storage is shell-only.
+Guide download/update is a connected, signed-in, user-selected action. News/events,
+private/session data and VR/panoramas are excluded. Rollback does not revert device
+caches or guides. Preserve owner sessions/storage; never clear them automatically.
+
+For later authorized local work, reuse docker-compose.testing.yml and the designated
+protected environment file without reading it. Treat selected Supabase as shared;
+localhost is not isolation. Reuse existing labelled disposable fixtures for writes;
+create no additional container set. Do not repair workspace dependencies automatically.
+Keep one writer; preserve protected files, ignored output, exclusions and evidence.
+Never read environment files, credentials, cookies or private database backups.
+
+New sessions inventory actual tools/MCPs/skills from metadata and read applicable
+skill instructions; do not assume Claude Code and Codex share capabilities.
+Inventory is not service-access authorization. Initial grounding is read-only local
+source/Git including remote-main lookup: no tests, servers, containers, browser,
+database/vendor access, editing, dependency repair, delegation, cross-thread messages,
+commit, push or deployment. Report and stop after grounding; wait for the owner's
+focused task. No new product task is selected. Detailed reading order, source map,
+sanitized receipts, limitations and copyable prompts are in the two current docs.
+
+For later authorized localhost work, use docker-compose.testing.yml with
+C:/campusphere-secrets/campusphere-local-supabase.env; let Compose consume it without
+reading it. Use the startup/status/health workflow in the handoff. Shared Supabase
+is read-only for normal checks; localhost is not isolation. Reuse existing labelled
+disposable fixtures for synthetic writes; create no additional container set.
+
+On the owner machine, named sanitized receipts are referenced in the handoff under
+C:/Users/FROST.GG/.codex/backups/. Read only named relevant reports if available;
+do not open adjacent raw exports, SQL restore files or private backups. Missing
+receipts must be reported honestly.
+
+After reading, report: available/missing capabilities; current Git and documentation
+publication state; architecture and completed decisions; dated release/recovery
+identities and evidence classes; limitations, conflicts and missing evidence; and
+that no new product task is selected. Do not convert recorded checks into fresh
+Production acceptance. Report and stop after grounding; wait for the owner's focused
+task. Do not select or start a feature.
+```
+
+## Portable Teammate Codex Grounding Prompt (source-only)
+
+```text
+You are Codex, starting a fresh CampuSphere continuity session.
+Ground, report and wait; do not implement or perform a code review in this turn.
+
+Discover the repository root; do not assume an owner-specific path in a clone.
+Inventory tools, MCPs/connectors and skills actually available from metadata.
+Read applicable skill instructions completely before using them. File/Git tools
+suffice for grounding. Do not assume Codex and Claude Code share integrations,
+connections, sessions or credentials. Missing capabilities are reported, not installed.
+Inventory is not permission to open a browser/database/vendor service. Later scoped
+work may use code-reviewer for review, applicable frontend skills for UI, and the
+installed computer-use instructions for native Windows work; use service connectors
+when sufficient and check current technical documentation when versions matter.
+
+Read-only Git verification: repository root, branch, full HEAD, local main, cached
+origin/main, remote main with git ls-remote origin refs/heads/main, ahead/behind,
+index/worktree/untracked paths and stashes. Do not fetch, pull, switch, reset, clean
+or stage. The runtime source is 59aaf6b; a documentation-only successor may have a
+different HEAD. Recompute rather than assuming publication succeeded or is pending.
+If pending changes exist, report and preserve them; do not review/fix the diff.
+
+This first turn is read-only and context-only. Do not run tests/QA/probes, start
+servers or containers, access browser/database/vendor services, edit, repair
+dependencies, delegate, message other threads, commit, push, deploy or issue GO/NO-GO.
+Never read, print, summarize, compare or package environment files, credentials,
+cookies, session values or private database backups. Preserve owner sessions/guides,
+protected documents, ignored output, dependencies, exclusions and external evidence.
+Keep one writer; future actions require a focused owner task, not old approvals.
+
+Read in order, without executing source:
+1. docs/current-authority.md and docs/session-handoff-2026-11-04.md, current sections first.
+2. AGENTS.md, CLAUDE.md, CODEX_HANDOFF.md, CLAUDE_HANDOFF.md, plan.md and ROADMAP.md.
+3. The eight focused feature notes listed in the current-authority feature index.
+4. README.md; docs/deployment.md; docs/security-checklist.md; docs/test-evidence.md;
+   docs/thesis-teammate-handoff.md; database/supabase/README.md and
+   database/supabase/REPOSITORY_BOUNDARIES.md; package.json; package-lock.json;
+   .vercelignore; .gitattributes; docker-compose.testing.yml. Skip environment files.
+5. Follow the handoff source map: dashboard/controller/data/notification visibility;
+   instruction resolver and legacy/new storage; map/offline/admin workspaces;
+   session/auth/security boundaries and migration sources. Read only relevant source.
+
+Essential current context follows. This context describes recorded work, not
+authorization to repeat release operations.
+
+Current Release Continuity (2026-11-04 authority synchronization)
+
+Read docs/current-authority.md, docs/session-handoff-2026-11-04.md and the current
+role prompt in docs/new-session-grounding-prompts.md first. They supersede older
+current/candidate instructions; preserve those records as dated history.
+
+Source/Git inspection on November 4 found clean main, empty index, no stashes and
+HEAD/local main/origin/main/remote main at
+59aaf6b6d84523edc77026a17bc16640c5f68456. This is the released runtime source,
+not a claim that a later documentation commit has the same SHA. Recompute live
+Git truth. This synchronization is authorized for local review, one scoped
+documentation/checker commit and normal main push after publishing preflight.
+An automatic unpromoted build is allowed; no manual deployment or Production
+promotion is authorized. Final documentation SHA and push/build outcome belong
+in the external receipt; do not invent them or assume publication succeeded.
+This authorization does not carry forward to new sessions.
+
+October 27 dated evidence: Production acceptance passed for
+dpl_FZpxJ4VtLoGw1oMBaWBfkmwcgZnu at https://campusphere-cspc.vercel.app,
+using source 59aaf6b. This is not fresh November 4 application acceptance.
+The then-verified recovery target was dpl_UwKPVXwxtFr1WQ94BFecpCATLi4p /
+984682b467027d9ccec06832fd2de207cbbaa9a4, which retains the announcement-link
+defect. Rollback readiness verified; live rollback not rehearsed. Recheck current
+assignment, settings and Hobby recovery eligibility before any future release.
+Automatic Production domain assignment was disabled; protection was unchanged.
+The narrowly authorized publishing preflight is not a new application test.
+
+Current runtime: 217 files / 8,670,034 bytes, SHA-256
+7fdad589de7b3d680dbc26de2469e5148ba8aeac999df2fd7f67857e67cd42f2.
+Stylesheet v14; shell v61; exactly 21 shell assets; guide format unchanged.
+Supabase migration sources run through 0030. Owner-applied 0030 is supported by
+the October 24 backup/migration/preservation receipt; no migration is authorized
+by this handoff. Supabase/PostgreSQL stores Production data and Express sessions;
+MySQL remains local/fallback/rehearsal. Express sessions, bcrypt and Google OAuth
+are used; Supabase Auth is not used.
+
+Editable instructions are released: four independent Vehicle/Walking entry/exit
+lists. Vehicle entry remains in campus_route_steps; the other three use
+campus_route_instruction_lists. Destination IDs and unique gate-route resolution
+prevent cross-building guesses. Online and new offline guides share resolution;
+empty and unavailable instructions differ. Never copy between modes or reverse
+instruction wording automatically. Real campus directions remain deferred.
+
+The building-list-first online/offline map removed the planner form while keeping
+search, filters, destination/return actions, instructions, metrics, geometry,
+VR links, cancellation and Clear Route. Mobile sheets close for current successful
+directions and restore visible focus. The map boundary remains 768px. Protected
+basemap downloads use same-origin credentials and redirect rejection with byte/hash
+checks and atomic replacement. The offline popup is a body-level overlay.
+
+Announcements render escaped plain text with independent inline disclosures,
+paragraphs and department filtering; Overview previews remain. Navbar compact
+mode is at 1400 CSS pixels and below, with full branding and menu/focus behavior.
+Admin campus-map has Buildings and Routes & Campus Graph, with Routes, Vehicle 2D
+Routes, Walking 2D Routes and Nodes, ten-record pagination and independent state.
+The Vehicle editor keeps its header/Close above the scrolling form.
+
+Guests receive no News section, serialized articles or announcement notifications.
+Guest Events/Home/bell require exact university-wide department and Everyone or
+Guests audience, filtered before limits. Announcements are [] and their link null.
+News write audiences are all, student-cspc, instructor and admin; legacy Guest News
+requires deliberate reassignment on save. Events still support Guests. Instructor
+?section=announcements and Student ?section=news now render the validated section;
+Guest historical News links and invalid/unavailable sections open Overview.
+Department Administrators remain restricted to /admin/news and required operations;
+main Administrators manage accounts. Existing audience/draft privacy is retained.
+
+Preserve scheduling retirement, room descriptions, legacy-reference deletion guards,
+VR Guest visibility, session revocation and retry/lifetime safeguards. Retired
+cleanup still needs separate authorization. Keep 2,000 ms per attempt, two attempts,
+200 ms retry delay and bounded operation/outcome pairing; cloud reliability is not
+guaranteed. No account, content, schema, dependency or deployment-setting change
+belongs to this synchronization.
+
+October 27 focused checks: 1,822 assertions; Docker HTTP 54/54, reported separately;
+actual Chrome 200% observations passed and zoom was restored. Staged watch lasted
+616.604 seconds; Production closing watch 613.942 seconds, with sampled visible
+Warning/Error/Fatal 0/0/0. These are dated bounded results, not today's test totals.
+They are not a full npm test/QA pass. No stored guide existed in the inspected profile, so
+live existing-guide readability was unavailable; isolated compatibility passed.
+Keep the interrupted staging /login 500 with unverified cause, build warnings,
+browser load/input observations, floating-theme overlap and Walking wording limits.
+The earlier disabled rollback-menu conclusion was corrected by project-overview
+confirmation; preserve both observations with their dates. Temporary release posts
+were cleaned up in their own receipts; this handoff authorizes no further cleanup.
+
+IndexedDB holds explicitly downloaded guide/PMTiles data; Cache Storage is shell-only.
+Guide download/update is a connected, signed-in, user-selected action. News/events,
+private/session data and VR/panoramas are excluded. Rollback does not revert device
+caches or guides. Preserve owner sessions/storage; never clear them automatically.
+
+For later authorized local work, reuse docker-compose.testing.yml and the designated
+protected environment file without reading it. Treat selected Supabase as shared;
+localhost is not isolation. Reuse existing labelled disposable fixtures for writes;
+create no additional container set. Do not repair workspace dependencies automatically.
+Keep one writer; preserve protected files, ignored output, exclusions and evidence.
+Never read environment files, credentials, cookies or private database backups.
+
+New sessions inventory actual tools/MCPs/skills from metadata and read applicable
+skill instructions; do not assume Claude Code and Codex share capabilities.
+Inventory is not service-access authorization. Initial grounding is read-only local
+source/Git including remote-main lookup: no tests, servers, containers, browser,
+database/vendor access, editing, dependency repair, delegation, cross-thread messages,
+commit, push or deployment. Report and stop after grounding; wait for the owner's
+focused task. No new product task is selected. Detailed reading order, source map,
+sanitized receipts, limitations and copyable prompts are in the two current docs.
+
+For later authorized localhost work, use docker-compose.testing.yml with the
+owner-approved protected environment file; let Compose consume it without reading
+it. Do not guess its location or credentials. Shared Supabase is read-only for normal
+checks; localhost is not isolation. Reuse existing labelled disposable fixtures
+after verifying isolation; create no additional container set.
+
+This is a portable source-only session. Owner-local receipts may be absent.
+Use the committed sanitized handoff and explicitly report unavailable evidence.
+Do not treat absent evidence as fresh verification.
+
+After reading, report: available/missing capabilities; current Git and documentation
+publication state; architecture and completed decisions; dated release/recovery
+identities and evidence classes; limitations, conflicts and missing evidence; and
+that no new product task is selected. Do not convert recorded checks into fresh
+Production acceptance. Report and stop after grounding; wait for the owner's focused
+task. Do not select or start a feature.
+```
+
+## Portable Teammate Claude Code Grounding Prompt (source-only)
+
+```text
+You are Claude Code, starting a fresh CampuSphere continuity session.
+Ground, report and wait; do not implement or perform a code review in this turn.
+
+Discover the repository root; do not assume an owner-specific path in a clone.
+Inventory tools, MCPs/connectors and skills actually available from metadata.
+Read applicable skill instructions completely before using them. File/Git tools
+suffice for grounding. Do not assume Codex and Claude Code share integrations,
+connections, sessions or credentials. Missing capabilities are reported, not installed.
+Inventory is not permission to open a browser/database/vendor service. Later scoped
+work may use code-reviewer for review, applicable frontend skills for UI, and the
+installed computer-use instructions for native Windows work; use service connectors
+when sufficient and check current technical documentation when versions matter.
+
+Read-only Git verification: repository root, branch, full HEAD, local main, cached
+origin/main, remote main with git ls-remote origin refs/heads/main, ahead/behind,
+index/worktree/untracked paths and stashes. Do not fetch, pull, switch, reset, clean
+or stage. The runtime source is 59aaf6b; a documentation-only successor may have a
+different HEAD. Recompute rather than assuming publication succeeded or is pending.
+If pending changes exist, report and preserve them; do not review/fix the diff.
+
+This first turn is read-only and context-only. Do not run tests/QA/probes, start
+servers or containers, access browser/database/vendor services, edit, repair
+dependencies, delegate, message other threads, commit, push, deploy or issue GO/NO-GO.
+Never read, print, summarize, compare or package environment files, credentials,
+cookies, session values or private database backups. Preserve owner sessions/guides,
+protected documents, ignored output, dependencies, exclusions and external evidence.
+Keep one writer; future actions require a focused owner task, not old approvals.
+
+Read in order, without executing source:
+1. docs/current-authority.md and docs/session-handoff-2026-11-04.md, current sections first.
+2. AGENTS.md, CLAUDE.md, CODEX_HANDOFF.md, CLAUDE_HANDOFF.md, plan.md and ROADMAP.md.
+3. The eight focused feature notes listed in the current-authority feature index.
+4. README.md; docs/deployment.md; docs/security-checklist.md; docs/test-evidence.md;
+   docs/thesis-teammate-handoff.md; database/supabase/README.md and
+   database/supabase/REPOSITORY_BOUNDARIES.md; package.json; package-lock.json;
+   .vercelignore; .gitattributes; docker-compose.testing.yml. Skip environment files.
+5. Follow the handoff source map: dashboard/controller/data/notification visibility;
+   instruction resolver and legacy/new storage; map/offline/admin workspaces;
+   session/auth/security boundaries and migration sources. Read only relevant source.
+
+Essential current context follows. This context describes recorded work, not
+authorization to repeat release operations.
+
+Current Release Continuity (2026-11-04 authority synchronization)
+
+Read docs/current-authority.md, docs/session-handoff-2026-11-04.md and the current
+role prompt in docs/new-session-grounding-prompts.md first. They supersede older
+current/candidate instructions; preserve those records as dated history.
+
+Source/Git inspection on November 4 found clean main, empty index, no stashes and
+HEAD/local main/origin/main/remote main at
+59aaf6b6d84523edc77026a17bc16640c5f68456. This is the released runtime source,
+not a claim that a later documentation commit has the same SHA. Recompute live
+Git truth. This synchronization is authorized for local review, one scoped
+documentation/checker commit and normal main push after publishing preflight.
+An automatic unpromoted build is allowed; no manual deployment or Production
+promotion is authorized. Final documentation SHA and push/build outcome belong
+in the external receipt; do not invent them or assume publication succeeded.
+This authorization does not carry forward to new sessions.
+
+October 27 dated evidence: Production acceptance passed for
+dpl_FZpxJ4VtLoGw1oMBaWBfkmwcgZnu at https://campusphere-cspc.vercel.app,
+using source 59aaf6b. This is not fresh November 4 application acceptance.
+The then-verified recovery target was dpl_UwKPVXwxtFr1WQ94BFecpCATLi4p /
+984682b467027d9ccec06832fd2de207cbbaa9a4, which retains the announcement-link
+defect. Rollback readiness verified; live rollback not rehearsed. Recheck current
+assignment, settings and Hobby recovery eligibility before any future release.
+Automatic Production domain assignment was disabled; protection was unchanged.
+The narrowly authorized publishing preflight is not a new application test.
+
+Current runtime: 217 files / 8,670,034 bytes, SHA-256
+7fdad589de7b3d680dbc26de2469e5148ba8aeac999df2fd7f67857e67cd42f2.
+Stylesheet v14; shell v61; exactly 21 shell assets; guide format unchanged.
+Supabase migration sources run through 0030. Owner-applied 0030 is supported by
+the October 24 backup/migration/preservation receipt; no migration is authorized
+by this handoff. Supabase/PostgreSQL stores Production data and Express sessions;
+MySQL remains local/fallback/rehearsal. Express sessions, bcrypt and Google OAuth
+are used; Supabase Auth is not used.
+
+Editable instructions are released: four independent Vehicle/Walking entry/exit
+lists. Vehicle entry remains in campus_route_steps; the other three use
+campus_route_instruction_lists. Destination IDs and unique gate-route resolution
+prevent cross-building guesses. Online and new offline guides share resolution;
+empty and unavailable instructions differ. Never copy between modes or reverse
+instruction wording automatically. Real campus directions remain deferred.
+
+The building-list-first online/offline map removed the planner form while keeping
+search, filters, destination/return actions, instructions, metrics, geometry,
+VR links, cancellation and Clear Route. Mobile sheets close for current successful
+directions and restore visible focus. The map boundary remains 768px. Protected
+basemap downloads use same-origin credentials and redirect rejection with byte/hash
+checks and atomic replacement. The offline popup is a body-level overlay.
+
+Announcements render escaped plain text with independent inline disclosures,
+paragraphs and department filtering; Overview previews remain. Navbar compact
+mode is at 1400 CSS pixels and below, with full branding and menu/focus behavior.
+Admin campus-map has Buildings and Routes & Campus Graph, with Routes, Vehicle 2D
+Routes, Walking 2D Routes and Nodes, ten-record pagination and independent state.
+The Vehicle editor keeps its header/Close above the scrolling form.
+
+Guests receive no News section, serialized articles or announcement notifications.
+Guest Events/Home/bell require exact university-wide department and Everyone or
+Guests audience, filtered before limits. Announcements are [] and their link null.
+News write audiences are all, student-cspc, instructor and admin; legacy Guest News
+requires deliberate reassignment on save. Events still support Guests. Instructor
+?section=announcements and Student ?section=news now render the validated section;
+Guest historical News links and invalid/unavailable sections open Overview.
+Department Administrators remain restricted to /admin/news and required operations;
+main Administrators manage accounts. Existing audience/draft privacy is retained.
+
+Preserve scheduling retirement, room descriptions, legacy-reference deletion guards,
+VR Guest visibility, session revocation and retry/lifetime safeguards. Retired
+cleanup still needs separate authorization. Keep 2,000 ms per attempt, two attempts,
+200 ms retry delay and bounded operation/outcome pairing; cloud reliability is not
+guaranteed. No account, content, schema, dependency or deployment-setting change
+belongs to this synchronization.
+
+October 27 focused checks: 1,822 assertions; Docker HTTP 54/54, reported separately;
+actual Chrome 200% observations passed and zoom was restored. Staged watch lasted
+616.604 seconds; Production closing watch 613.942 seconds, with sampled visible
+Warning/Error/Fatal 0/0/0. These are dated bounded results, not today's test totals.
+They are not a full npm test/QA pass. No stored guide existed in the inspected profile, so
+live existing-guide readability was unavailable; isolated compatibility passed.
+Keep the interrupted staging /login 500 with unverified cause, build warnings,
+browser load/input observations, floating-theme overlap and Walking wording limits.
+The earlier disabled rollback-menu conclusion was corrected by project-overview
+confirmation; preserve both observations with their dates. Temporary release posts
+were cleaned up in their own receipts; this handoff authorizes no further cleanup.
+
+IndexedDB holds explicitly downloaded guide/PMTiles data; Cache Storage is shell-only.
+Guide download/update is a connected, signed-in, user-selected action. News/events,
+private/session data and VR/panoramas are excluded. Rollback does not revert device
+caches or guides. Preserve owner sessions/storage; never clear them automatically.
+
+For later authorized local work, reuse docker-compose.testing.yml and the designated
+protected environment file without reading it. Treat selected Supabase as shared;
+localhost is not isolation. Reuse existing labelled disposable fixtures for writes;
+create no additional container set. Do not repair workspace dependencies automatically.
+Keep one writer; preserve protected files, ignored output, exclusions and evidence.
+Never read environment files, credentials, cookies or private database backups.
+
+New sessions inventory actual tools/MCPs/skills from metadata and read applicable
+skill instructions; do not assume Claude Code and Codex share capabilities.
+Inventory is not service-access authorization. Initial grounding is read-only local
+source/Git including remote-main lookup: no tests, servers, containers, browser,
+database/vendor access, editing, dependency repair, delegation, cross-thread messages,
+commit, push or deployment. Report and stop after grounding; wait for the owner's
+focused task. No new product task is selected. Detailed reading order, source map,
+sanitized receipts, limitations and copyable prompts are in the two current docs.
+
+For later authorized localhost work, use docker-compose.testing.yml with the
+owner-approved protected environment file; let Compose consume it without reading
+it. Do not guess its location or credentials. Shared Supabase is read-only for normal
+checks; localhost is not isolation. Reuse existing labelled disposable fixtures
+after verifying isolation; create no additional container set.
+
+This is a portable source-only session. Owner-local receipts may be absent.
+Use the committed sanitized handoff and explicitly report unavailable evidence.
+Do not treat absent evidence as fresh verification.
+
+After reading, report: available/missing capabilities; current Git and documentation
+publication state; architecture and completed decisions; dated release/recovery
+identities and evidence classes; limitations, conflicts and missing evidence; and
+that no new product task is selected. Do not convert recorded checks into fresh
+Production acceptance. Report and stop after grounding; wait for the owner's focused
+task. Do not select or start a feature.
+```
+
+## Historical prompt archive — October 24 and earlier
+
+The following archive preserves the prior source record. Its old "current",
+candidate, permission and pending-work statements describe their original dates.
+They do not override the November 4 authority or authorize repeating completed work.
+
+<!-- NOVEMBER 4 ARCHIVED SOURCE START -->
 <!-- OCTOBER 24 AUTHORITY START -->
-## Current handoff authority — October 24, 2026
+## Historical handoff authority — October 24, 2026 (superseded)
 
 Read `docs/current-authority.md` and `docs/session-handoff-2026-10-24.md`
 first; copy the current role prompt from `docs/new-session-grounding-prompts.md`.
@@ -21,7 +841,7 @@ Copy one complete text block below. Both owner prompts stand alone; no action
 after grounding is authorized. Portable variants contain the same current
 source context without requiring owner-local evidence. Earlier prompts are history.
 
-## Codex Grounding Prompt
+## Historical Codex Grounding Prompt (2026-10-24 publication; superseded)
 
 ```text
 You are Codex, starting the initial grounding turn for a new CampuSphere Codex continuity session.
@@ -261,7 +1081,7 @@ report that limitation; do not infer fresh vendor/database verification.
 Report and stop after grounding. Stop and wait for the owner's explicit task.
 ```
 
-## Claude Code Grounding Prompt
+## Historical Claude Code Grounding Prompt (2026-10-24 publication; superseded)
 
 ```text
 You are Claude Code, starting the initial grounding turn for a new CampuSphere Claude Code continuity session.
@@ -501,7 +1321,7 @@ report that limitation; do not infer fresh vendor/database verification.
 Report and stop after grounding. Stop and wait for the owner's explicit task.
 ```
 
-## Portable Teammate Codex Grounding Prompt (source-only)
+## Historical Portable Teammate Codex Grounding Prompt (2026-10-24 publication; superseded)
 
 ```text
 You are Codex, starting the initial grounding turn for a new CampuSphere Codex continuity session.
@@ -742,7 +1562,7 @@ report that limitation; do not infer fresh vendor/database verification.
 Report and stop after grounding. Stop and wait for the owner's explicit task.
 ```
 
-## Portable Teammate Claude Code Grounding Prompt (source-only)
+## Historical Portable Teammate Claude Code Grounding Prompt (2026-10-24 publication; superseded)
 
 ```text
 You are Claude Code, starting the initial grounding turn for a new CampuSphere Claude Code continuity session.
@@ -2568,7 +3388,7 @@ integrity: admin creation and role promotion create a minimal
 `0026_admin_instructor_profile_integrity.sql`; Codex did not apply or reapply it.
 
 <!-- M12 RELEASE CONTINUITY START -->
-## Current Release Continuity (2026-10-24 documentation publication)
+## Historical Release Continuity (2026-10-24 documentation publication; superseded by November 4 handoff)
 
 Read `docs/current-authority.md`, then `docs/session-handoff-2026-10-24.md`
 and the current role prompt in `docs/new-session-grounding-prompts.md` first.

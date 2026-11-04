@@ -1,5 +1,31 @@
+<!-- NOVEMBER 4 AUTHORITY START -->
+## Current handoff authority — November 4, 2026
+
+Read docs/current-authority.md and docs/session-handoff-2026-11-04.md first;
+copy the current role prompt from docs/new-session-grounding-prompts.md.
+Runtime source 59aaf6b; October 27 Production acceptance is dated evidence,
+not fresh November 4 application verification. Documentation publication is
+a separately authorized scoped task; final identity/outcome is external.
+Older sections below are historical and grant no current or future approval.
+New sessions ground read-only, report and wait for a focused owner request.
+<!-- NOVEMBER 4 AUTHORITY END -->
+
+Last updated: 2026-11-04 (Asia/Manila)
+
+Current runtime is 217 files / 8,670,034 bytes, stylesheet v14 and shell v61
+with 21 assets. Read the current authority for the complete fingerprint, dated
+release, four editable instruction lists, Guest restrictions and safe workflow.
+This entry point is updated; the original body below is historical.
+
+## Historical source archive — through October 24, 2026
+
+The following archive preserves the prior source record. Its old "current",
+candidate, permission and pending-work statements describe their original dates.
+They do not override the November 4 authority or authorize repeating completed work.
+
+<!-- NOVEMBER 4 ARCHIVED SOURCE START -->
 <!-- OCTOBER 24 AUTHORITY START -->
-## Current handoff authority — October 24, 2026
+## Historical handoff authority — October 24, 2026 (superseded)
 
 Read `docs/current-authority.md` and `docs/session-handoff-2026-10-24.md`
 first; copy the current role prompt from `docs/new-session-grounding-prompts.md`.
@@ -54,7 +80,7 @@ or live account creation. Preserve protected files and dated release evidence.
 <!-- DEPARTMENT NEWS CANDIDATE END -->
 
 
-## Current source and handoff (2026-10-24)
+## Historical source and handoff (2026-10-24; superseded)
 
 Read docs/current-authority.md and docs/session-handoff-2026-10-24.md first.
 The released runtime baseline is 2c0a1bf; final October 23 deployment is

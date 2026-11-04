@@ -1,8 +1,27 @@
+<!-- NOVEMBER 4 AUTHORITY START -->
+## Current handoff authority — November 4, 2026
+
+Read docs/current-authority.md and docs/session-handoff-2026-11-04.md first;
+copy the current role prompt from docs/new-session-grounding-prompts.md.
+Runtime source 59aaf6b; October 27 Production acceptance is dated evidence,
+not fresh November 4 application verification. Documentation publication is
+a separately authorized scoped task; final identity/outcome is external.
+Older sections below are historical and grant no current or future approval.
+New sessions ground read-only, report and wait for a focused owner request.
+<!-- NOVEMBER 4 AUTHORITY END -->
+
+## Historical October 24 handoff — superseded
+
+The following archive preserves the prior source record. Its old "current",
+candidate, permission and pending-work statements describe their original dates.
+They do not override the November 4 authority or authorize repeating completed work.
+
+<!-- NOVEMBER 4 ARCHIVED SOURCE START -->
 # CampuSphere Session Handoff — 2026-10-24
 
 Last updated: 2026-10-24 (Asia/Manila)
 
-## Current Release Continuity (2026-10-24 documentation publication)
+## Historical Release Continuity (2026-10-24 documentation publication; superseded by November 4 handoff)
 
 Read `docs/current-authority.md`, then `docs/session-handoff-2026-10-24.md`
 and the current role prompt in `docs/new-session-grounding-prompts.md` first.

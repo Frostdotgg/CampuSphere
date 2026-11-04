@@ -1,3 +1,25 @@
+<!-- NOVEMBER 4 AUTHORITY START -->
+## Current handoff authority — November 4, 2026
+
+Read docs/current-authority.md and docs/session-handoff-2026-11-04.md first;
+copy the current role prompt from docs/new-session-grounding-prompts.md.
+Runtime source 59aaf6b; October 27 Production acceptance is dated evidence,
+not fresh November 4 application verification. Documentation publication is
+a separately authorized scoped task; final identity/outcome is external.
+Older sections below are historical and grant no current or future approval.
+New sessions ground read-only, report and wait for a focused owner request.
+<!-- NOVEMBER 4 AUTHORITY END -->
+
+## November 4 status and supersession
+
+This feature/fix is present in released runtime source 59aaf6b and is summarized
+in docs/session-handoff-2026-11-04.md. The original note below records its dated
+implementation/release authorization, not current pending work or fresh acceptance.
+Use the new handoff and named sanitized receipts for actual release outcomes,
+restoration/cleanup and limitations. Do not rerun an older plan from this note.
+No new data, migration, publication or deployment authority is granted.
+
+<!-- NOVEMBER 4 ARCHIVED SOURCE START -->
 # Dashboard announcement reader — authorized combined release (October 25, 2026)
 
 The owner authorized publication of the exact 27-file combined announcement and

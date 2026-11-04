@@ -11806,11 +11806,194 @@ function runDepartmentNewsReleaseDocsGate() {
   return rec.failures;
 }
 
-function runDocsCurrentGate({ includeEnvironmentTemplate = true } = {}) {
-  const rec = makeRecorder('docs-current');
+// November 4 authority is checked separately from the preserved historical gate.
+// The history projection below only reconstructs archived headings. New content
+// can never satisfy a missing archived assertion, nor can history satisfy current
+// requirements. Historical rejection fixtures and template behavior stay intact.
+const NOV4_ARCHIVE_MARKER = '<!-- NOVEMBER 4 ARCHIVED SOURCE START -->';
+const NOV4_CURRENT_HEADING = '## Current Release Continuity (2026-11-04 authority synchronization)';
+const NOV4_CONTINUITY_PATHS = Object.freeze([
+  'AGENTS.md', 'CLAUDE.md', 'CLAUDE_HANDOFF.md', 'CODEX_HANDOFF.md', 'plan.md', 'ROADMAP.md',
+  'docs/demo-script.md', 'docs/deployment.md', 'docs/new-session-grounding-prompts.md',
+  'docs/security-checklist.md', 'docs/test-evidence.md',
+]);
+const NOV4_FOCUSED_PATHS = Object.freeze([
+  'docs/editable-route-instructions-2026-10-24.md', 'docs/map-sidebar-responsive-2026-10-24.md',
+  'docs/dashboard-announcements-2026-10-25.md', 'docs/navbar-zoom-2026-10-25.md',
+  'docs/admin-campus-map-organization-2026-10-25.md', 'docs/vehicle-route-editor-close-2026-10-26.md',
+  'docs/guest-content-visibility-2026-10-27.md', 'docs/dashboard-announcement-link-2026-10-27.md',
+]);
+function archivedAuthorityProjection(value) {
+  const raw = String(value == null ? '' : value).replace(/\r\n/g, '\n');
+  const marker = raw.indexOf(NOV4_ARCHIVE_MARKER);
+  if (marker < 0) return raw;
+  const inverseHeadings = new Map([
+    ['## Historical Release Continuity (2026-10-24 documentation publication; superseded by November 4 handoff)', '## Current Release Continuity (2026-10-24 documentation publication)'],
+    ['## Historical handoff authority — October 24, 2026 (superseded)', '## Current handoff authority — October 24, 2026'],
+    ['## Historical authorized staged release — editable route instructions (October 24; completed later)', '## Authorized staged release — editable route instructions (October 24)'],
+    ['## Historical Codex Grounding Prompt (2026-10-24 publication; superseded)', '## Codex Grounding Prompt'],
+    ['## Historical Claude Code Grounding Prompt (2026-10-24 publication; superseded)', '## Claude Code Grounding Prompt'],
+    ['## Historical Portable Teammate Codex Grounding Prompt (2026-10-24 publication; superseded)', '## Portable Teammate Codex Grounding Prompt (source-only)'],
+    ['## Historical Portable Teammate Claude Code Grounding Prompt (2026-10-24 publication; superseded)', '## Portable Teammate Claude Code Grounding Prompt (source-only)'],
+    ['## Historical authority (2026-10-24; superseded)', '## Current authority (2026-10-24)'],
+    ['## Historical handoff (2026-10-24; superseded)', '## Current handoff (2026-10-24)'],
+    ['## Historical source and handoff (2026-10-24; superseded)', '## Current source and handoff (2026-10-24)'],
+    ['## Historical reading route and architecture (October 24)', '## Current reading route and architecture'],
+  ]);
+  return raw.slice(marker + NOV4_ARCHIVE_MARKER.length).replace(/^\n/, '')
+    .split('\n').map(line => inverseHeadings.get(line) || line).join('\n');
+}
+
+/** PURE: explicit current requirements; archived text is not accepted as context. */
+function november4AuthorityProblems(value, { prompt = false, portable = false, role = '' } = {}) {
+  const text = String(value == null ? '' : value).replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
+  const problems = [];
+  const groups = [
+    ['reading route', ['docs/current-authority.md', 'docs/session-handoff-2026-11-04.md', 'docs/new-session-grounding-prompts.md']],
+    ['runtime source', ['59aaf6b6d84523edc77026a17bc16640c5f68456', '217 files / 8,670,034 bytes', '7fdad589de7b3d680dbc26de2469e5148ba8aeac999df2fd7f67857e67cd42f2']],
+    ['shell identity', ['Stylesheet v14', 'shell v61', '21 shell assets', 'guide format unchanged']],
+    ['dated evidence', ['October 27 dated evidence', 'not fresh November 4 application acceptance', 'dpl_FZpxJ4VtLoGw1oMBaWBfkmwcgZnu']],
+    ['recovery limit', ['dpl_UwKPVXwxtFr1WQ94BFecpCATLi4p', '984682b467027d9ccec06832fd2de207cbbaa9a4', 'Rollback readiness verified; live rollback not rehearsed', 'Recheck current assignment']],
+    ['publication boundary', ['one scoped documentation/checker commit and normal main push', 'An automatic unpromoted build is allowed', 'no manual deployment or Production promotion is authorized', 'Final documentation SHA and push/build outcome belong in the external receipt', 'do not invent them or assume publication succeeded', 'authorization does not carry forward to new sessions']],
+    ['instruction storage', ['Editable instructions are released', 'four independent Vehicle/Walking entry/exit lists', 'campus_route_steps', 'campus_route_instruction_lists', 'Owner-applied 0030', 'Real campus directions remain deferred']],
+    ['map behavior', ['building-list-first', 'planner form', 'Clear Route', '768px', 'same-origin credentials', 'body-level overlay']],
+    ['announcement reading', ['escaped plain text', 'inline disclosures', 'department filtering', '1400 CSS pixels']],
+    ['admin workspaces', ['Vehicle 2D Routes', 'Walking 2D Routes and Nodes', 'ten-record pagination', 'header/Close']],
+    ['guest privacy', ['Guests receive no News section', 'university-wide', 'Everyone or Guests audience', 'filtered before limits', 'Announcements are []', 'link null']],
+    ['dashboard links', ['Instructor ?section=announcements', 'Student ?section=news', 'invalid/unavailable sections open Overview']],
+    ['auth and cleanup', ['Supabase Auth is not used', 'Express sessions, bcrypt and Google OAuth', 'Department Administrators', 'scheduling retirement', 'session revocation', '2,000 ms per attempt, two attempts', '200 ms retry delay', 'Retired cleanup still needs separate authorization']],
+    ['evidence limits', ['1,822 assertions', 'Docker HTTP 54/54', 'not today\'s test totals', 'No stored guide existed', 'interrupted staging /login 500', 'build warnings', 'browser load/input observations', 'not a full npm test/QA pass']],
+    ['offline safety', ['IndexedDB', 'Cache Storage is shell-only', 'connected, signed-in, user-selected action', 'Rollback does not revert device caches or guides']],
+    ['local safety', ['docker-compose.testing.yml', 'localhost is not isolation', 'create no additional container set', 'Do not repair workspace dependencies automatically', 'Keep one writer', 'Never read environment files', 'private database backups']],
+    ['grounding boundary', ['tools/MCPs/skills', 'Initial grounding is read-only', 'no tests, servers, containers, browser', 'delegation, cross-thread messages', 'Report and stop after grounding', 'wait for the owner\'s focused task', 'No new product task is selected']],
+  ];
+  for (const [label, expected] of groups) if (expected.some(part => !text.includes(part))) problems.push(label);
+  for (const pattern of [
+    /Fresh November 4 Production acceptance passed/i,
+    /released runtime (?:source|baseline) (?:is |remains )?2c0a1bf/i,
+    /Walking Steps (?:are |remain )?(?:generated only|not implemented|not approved)/i,
+    /Guests (?:may|can) read department News/i,
+    /Future sessions may (?:push|deploy|apply migrations)/i,
+    /(?:^|[.!?]\s+)Production promotion is authorized\./i,
+    /Live rollback (?:was rehearsed|succeeded)/i,
+    /The next product task is (?!not selected|unselected)/i,
+  ]) if (pattern.test(text)) problems.push('unsupported claim');
+  if (prompt) {
+    if (!text.startsWith('You are ' + role + ', starting a fresh CampuSphere continuity session.')) problems.push('role identity');
+    for (const part of ['Read in order', 'git ls-remote origin refs/heads/main', 'Do not fetch, pull, switch, reset, clean or stage', 'applicable skill instructions', 'not installed', 'No new product task is selected']) if (!text.includes(part)) problems.push('prompt boundary');
+    if (portable && /[A-Z]:[\\/]Users[\\/]|C:[\\/]campusphere-secrets/i.test(text)) problems.push('owner path in portable prompt');
+    if (portable && !text.includes('unavailable evidence')) problems.push('portable evidence boundary');
+  }
+  return problems;
+}
+
+function runDocsCurrentGate(options = {}) {
+  const failures = runHistoricalDocsCurrentGate(options);
+  const rec = makeRecorder('docs-current-nov4');
   const { ok } = rec;
   const root = path.join(__dirname, '..');
-  const readIf = (rel) => { const p = path.join(root, rel); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''; };
+  const rawRead = rel => fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8').replace(/\r\n/g, '\n') : '';
+  const active = value => String(value).split(NOV4_ARCHIVE_MARKER)[0];
+  const section = value => {
+    const text = active(value), start = text.indexOf(NOV4_CURRENT_HEADING);
+    if (start < 0) return '';
+    const tail = text.slice(start + NOV4_CURRENT_HEADING.length);
+    const next = tail.search(/^## /m);
+    return (NOV4_CURRENT_HEADING + (next < 0 ? tail : tail.slice(0, next))).trim();
+  };
+  const paths = [...NOV4_CONTINUITY_PATHS, 'docs/current-authority.md', 'docs/session-handoff-2026-11-04.md'];
+  const blocks = paths.map(rel => section(rawRead(rel)));
+  for (let i = 0; i < paths.length; i++) {
+    const issues = november4AuthorityProblems(blocks[i]);
+    ok('current context independently complete: ' + paths[i], blocks[i] !== '' && issues.length === 0);
+    issues.forEach(issue => console.error('    - November 4 ' + paths[i] + ': ' + issue));
+    ok('one current continuity section: ' + paths[i], active(rawRead(paths[i])).split(NOV4_CURRENT_HEADING).length === 2);
+    ok('current update date: ' + paths[i], /^Last updated: 2026-11-04 \(Asia\/Manila\)$/m.test(active(rawRead(paths[i]))));
+  }
+  ok('eleven continuity entry surfaces and canonical handoffs agree', blocks.every(Boolean) && new Set(blocks).size === 1);
+  const promptDocument = active(rawRead('docs/new-session-grounding-prompts.md'));
+  const ownerPrompts = extractReusablePrompts(promptDocument);
+  ok('exactly two owner prompts retain strict text-fence structure', ownerPrompts !== null);
+  const promptCases = [];
+  for (const [key, role] of [['codex', 'Codex'], ['claude', 'Claude Code']]) {
+    promptCases.push([role + ' owner', ownerPrompts && ownerPrompts[key] || '', { prompt: true, role }]);
+    const heading = '## Portable Teammate ' + role + ' Grounding Prompt (source-only)';
+    const at = promptDocument.indexOf(heading), tail = at < 0 ? '' : promptDocument.slice(at + heading.length);
+    const next = tail.search(/^## /m), portableSection = next < 0 ? tail : tail.slice(0, next);
+    const match = /^```text\n([\s\S]+?)\n```$/m.exec(portableSection);
+    ok('one portable text block: ' + role, at >= 0 && promptDocument.split(heading).length === 2 && Boolean(match) && (portableSection.match(/^```/gm) || []).length === 2);
+    promptCases.push([role + ' portable', match ? match[1] : '', { prompt: true, portable: true, role }]);
+  }
+  const mutations = [
+    ['runtime source', '59aaf6b6d84523edc77026a17bc16640c5f68456', '0000000000000000000000000000000000000000'],
+    ['runtime bytes', '8,670,034 bytes', '8,611,691 bytes'],
+    ['runtime hash', '7fdad589de7b3d680dbc26de2469e5148ba8aeac999df2fd7f67857e67cd42f2', 'bad-hash'],
+    ['guide compatibility', 'guide format unchanged', 'guide format replaced'],
+    ['dated application evidence', 'not fresh November 4 application acceptance', 'fresh acceptance'],
+    ['recovery qualification', 'Rollback readiness verified; live rollback not rehearsed', 'Live rollback succeeded'],
+    ['guest policy', 'Guests receive no News section', 'Guests can read department News'],
+    ['filter before limits', 'filtered before limits', 'filtered after limits'],
+    ['editable instructions', 'Editable instructions are released', 'Walking Steps not implemented'],
+    ['owner migration evidence', 'Owner-applied 0030', '0030 absent'],
+    ['independent storage', 'campus_route_instruction_lists', 'unknown_table'],
+    ['scope of publication', 'one scoped documentation/checker commit and normal main push', 'unrestricted publishing'],
+    ['no inherited authorization', 'authorization does not carry forward to new sessions', 'Future sessions may deploy'],
+    ['no presumed publication', 'do not invent them or assume publication succeeded', 'publication succeeded by assumption'],
+    ['no promotion', 'no manual deployment or Production promotion is authorized', 'Production promotion is authorized.'],
+    ['missing guide evidence', 'No stored guide existed', 'All old guides were verified'],
+    ['tool inventory', 'tools/MCPs/skills', 'assume all tools exist'],
+    ['no duplicate containers', 'create no additional container set', 'create a fresh container set'],
+    ['secrets', 'Never read environment files', 'Read environment files'],
+    ['stop boundary', 'Report and stop after grounding', 'Continue implementation'],
+    ['no selected task', 'No new product task is selected', 'The next product task is automatic cleanup'],
+  ];
+  // Independently authored literal acceptance fixture: not derived from live docs.
+  const fixture = 'Read docs/current-authority.md docs/session-handoff-2026-11-04.md docs/new-session-grounding-prompts.md. ' +
+    '59aaf6b6d84523edc77026a17bc16640c5f68456; 217 files / 8,670,034 bytes; 7fdad589de7b3d680dbc26de2469e5148ba8aeac999df2fd7f67857e67cd42f2; Stylesheet v14; shell v61; 21 shell assets; guide format unchanged. ' +
+    'October 27 dated evidence; not fresh November 4 application acceptance; dpl_FZpxJ4VtLoGw1oMBaWBfkmwcgZnu. dpl_UwKPVXwxtFr1WQ94BFecpCATLi4p 984682b467027d9ccec06832fd2de207cbbaa9a4. Rollback readiness verified; live rollback not rehearsed. Recheck current assignment. ' +
+    'one scoped documentation/checker commit and normal main push. An automatic unpromoted build is allowed; no manual deployment or Production promotion is authorized. Final documentation SHA and push/build outcome belong in the external receipt; do not invent them or assume publication succeeded. authorization does not carry forward to new sessions. ' +
+    'Editable instructions are released; four independent Vehicle/Walking entry/exit lists; campus_route_steps; campus_route_instruction_lists; Owner-applied 0030. Real campus directions remain deferred. ' +
+    'building-list-first planner form Clear Route 768px same-origin credentials body-level overlay. escaped plain text inline disclosures department filtering 1400 CSS pixels. Vehicle 2D Routes; Walking 2D Routes and Nodes; ten-record pagination header/Close. ' +
+    'Guests receive no News section; university-wide; Everyone or Guests audience; filtered before limits; Announcements are []; link null. Instructor ?section=announcements Student ?section=news invalid/unavailable sections open Overview. ' +
+    'Supabase Auth is not used; Express sessions, bcrypt and Google OAuth. Department Administrators; scheduling retirement; session revocation; 2,000 ms per attempt, two attempts; 200 ms retry delay. Retired cleanup still needs separate authorization. ' +
+    '1,822 assertions; Docker HTTP 54/54; not today\'s test totals; No stored guide existed; interrupted staging /login 500; build warnings; browser load/input observations; not a full npm test/QA pass. ' +
+    'IndexedDB; Cache Storage is shell-only; connected, signed-in, user-selected action. Rollback does not revert device caches or guides. docker-compose.testing.yml; localhost is not isolation; create no additional container set. Do not repair workspace dependencies automatically. Keep one writer. Never read environment files or private database backups. ' +
+    'tools/MCPs/skills. Initial grounding is read-only: no tests, servers, containers, browser, delegation, cross-thread messages. Report and stop after grounding; wait for the owner\'s focused task. No new product task is selected.';
+  ok('independent November 4 literal fixture is accepted', november4AuthorityProblems(fixture).length === 0);
+  for (const [label, from, to] of mutations) ok('independent rejection fixture: ' + label,
+    fixture.includes(from) && november4AuthorityProblems(fixture.split(from).join(to)).length > 0);
+  for (const [label, body, config] of promptCases) {
+    const issues = november4AuthorityProblems(body, config);
+    ok('standalone current prompt: ' + label, body !== '' && issues.length === 0);
+    issues.forEach(issue => console.error('    - prompt ' + label + ': ' + issue));
+    const normalizedBody = body.replace(/\s+/g, ' ');
+    for (const [name, from, to] of mutations) ok(label + ' rejects ' + name,
+      normalizedBody.includes(from) && november4AuthorityProblems(normalizedBody.split(from).join(to), config).length > 0);
+    ok(label + ' rejects role swap', november4AuthorityProblems(body.replace('You are ' + config.role + ',', 'You are Another Agent,'), config).length > 0);
+  }
+  for (const claim of ['Fresh November 4 Production acceptance passed.', 'Guests may read department News.', 'Future sessions may push.', 'Live rollback succeeded.', 'The next product task is automatic cleanup.'])
+    ok('current fixture rejects appended claim: ' + claim, november4AuthorityProblems(fixture + ' ' + claim).length > 0);
+  const entryPaths = [...NOV4_CONTINUITY_PATHS, 'docs/current-authority.md', 'README.md', 'docs/thesis-teammate-handoff.md', 'database/supabase/README.md', 'database/supabase/REPOSITORY_BOUNDARIES.md', 'docs/session-handoff-2026-10-24.md', ...NOV4_FOCUSED_PATHS];
+  for (const rel of entryPaths) {
+    const text = rawRead(rel), current = active(text);
+    ok('explicit supersession entry: ' + rel, current.includes('<!-- NOVEMBER 4 AUTHORITY START -->') && current.includes('docs/session-handoff-2026-11-04.md') && text.split(NOV4_ARCHIVE_MARKER).length === 2);
+  }
+  const detail = rawRead('docs/session-handoff-2026-11-04.md');
+  for (const required of ['f63fc84', '74509f0', '441e0fe', '04ecee1', '7b46262', '2adc8d8', 'ed99e8c', '297e4d9', 'd4417ee', '984682b', '59aaf6b', 'cs-announcements', '3421', '13:55:45.332', '14:05:59.274', 'scoped, not full PITR', 'transient notification footer'])
+    ok('detailed handoff preserves context: ' + required, detail.includes(required));
+  // A later heading cannot smuggle archived acceptance into a deficient current block.
+  ok('current extraction excludes archived context', section(fixture + '\n' + NOV4_ARCHIVE_MARKER + '\n' + NOV4_CURRENT_HEADING + '\n' + fixture) === '');
+  const allFailures = failures.concat(rec.failures);
+  if (allFailures.length === 0) console.log('DOCS-CURRENT OK: current November 4 authority and preserved history passed.');
+  return allFailures;
+}
+
+
+function runHistoricalDocsCurrentGate({ includeEnvironmentTemplate = true } = {}) {
+  const rec = makeRecorder('docs-history');
+  const { ok } = rec;
+  const root = path.join(__dirname, '..');
+  const readIf = (rel) => { const p = path.join(root, rel); return fs.existsSync(p) ? archivedAuthorityProjection(fs.readFileSync(p, 'utf8')) : ''; };
   const docs = {
     'AGENTS.md': readIf('AGENTS.md'),
     'CLAUDE.md': readIf('CLAUDE.md'),
