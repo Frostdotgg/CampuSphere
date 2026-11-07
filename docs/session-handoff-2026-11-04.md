@@ -1,3 +1,32 @@
+<!-- NOVEMBER 7 AUTHORITY START -->
+## Current handoff authority — November 7, 2026
+
+Read docs/current-authority.md and docs/session-handoff-2026-11-07.md first;
+copy the current role prompt from docs/new-session-grounding-prompts.md.
+Accepted runtime source 02e1431; November 7 focused Production acceptance passed.
+This documentation publication is separately authorized: one scoped commit,
+one normal main push and its automatic unpromoted build. Final identities and
+actual outcomes belong in an external receipt; this notice does not presume success.
+No promotion or settings change is authorized. Older approvals are dated history
+and grant no future authority. New sessions ground read-only, report and wait.
+<!-- NOVEMBER 7 AUTHORITY END -->
+
+Last updated: 2026-11-07 (Asia/Manila)
+
+## November 7 reading route and historical status
+
+Use docs/current-authority.md and docs/session-handoff-2026-11-07.md for the
+accepted Node 24 release and current source map. This entry is a documentation-only
+closeout; it does not renew the archived application evidence or release authority.
+The complete previous document follows as dated history.
+
+## Historical source archive — November 4 and earlier
+
+Everything below the marker preserves the prior document unchanged. Its old
+"current", candidate, pending-work and permission statements describe their original
+dates. They are superseded by the November 7 authority and grant no future approval.
+
+<!-- NOVEMBER 7 ARCHIVED SOURCE START -->
 # CampuSphere Session Handoff — November 4, 2026
 
 Last updated: 2026-11-04 (Asia/Manila)

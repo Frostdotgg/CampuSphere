@@ -11825,7 +11825,7 @@ const NOV4_FOCUSED_PATHS = Object.freeze([
   'docs/guest-content-visibility-2026-10-27.md', 'docs/dashboard-announcement-link-2026-10-27.md',
 ]);
 function archivedAuthorityProjection(value) {
-  const raw = String(value == null ? '' : value).replace(/\r\n/g, '\n');
+  const raw = november4HistoryProjection(value);
   const marker = raw.indexOf(NOV4_ARCHIVE_MARKER);
   if (marker < 0) return raw;
   const inverseHeadings = new Map([
@@ -11888,12 +11888,12 @@ function november4AuthorityProblems(value, { prompt = false, portable = false, r
   return problems;
 }
 
-function runDocsCurrentGate(options = {}) {
+function runNovember4HistoricalDocsGate(options = {}) {
   const failures = runHistoricalDocsCurrentGate(options);
   const rec = makeRecorder('docs-current-nov4');
   const { ok } = rec;
   const root = path.join(__dirname, '..');
-  const rawRead = rel => fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8').replace(/\r\n/g, '\n') : '';
+  const rawRead = rel => fs.existsSync(path.join(root, rel)) ? november4HistoryProjection(fs.readFileSync(path.join(root, rel), 'utf8')) : '';
   const active = value => String(value).split(NOV4_ARCHIVE_MARKER)[0];
   const section = value => {
     const text = active(value), start = text.indexOf(NOV4_CURRENT_HEADING);
@@ -11985,7 +11985,198 @@ function runDocsCurrentGate(options = {}) {
   // A later heading cannot smuggle archived acceptance into a deficient current block.
   ok('current extraction excludes archived context', section(fixture + '\n' + NOV4_ARCHIVE_MARKER + '\n' + NOV4_CURRENT_HEADING + '\n' + fixture) === '');
   const allFailures = failures.concat(rec.failures);
-  if (allFailures.length === 0) console.log('DOCS-CURRENT OK: current November 4 authority and preserved history passed.');
+  if (allFailures.length === 0) console.log('DOCS-HISTORY OK: November 4 authority and older preserved history passed.');
+  return allFailures;
+}
+
+
+// November 7 is a separate authority layer. History is projected only from the
+// archive body; newly prepended conclusions cannot repair a missing older check.
+const NOV7_ARCHIVE_MARKER = '<!-- NOVEMBER 7 ARCHIVED SOURCE START -->';
+const NOV7_CURRENT_HEADING = '## Current Release Continuity (2026-11-07 Node 24 release closeout)';
+const NOV7_HANDOFF = 'docs/session-handoff-2026-11-07.md';
+const NOV7_ENTRY_PATHS = Object.freeze([
+  ...NOV4_CONTINUITY_PATHS, 'docs/current-authority.md', 'README.md',
+  'docs/thesis-teammate-handoff.md', 'database/supabase/README.md',
+  'database/supabase/REPOSITORY_BOUNDARIES.md', 'docs/session-handoff-2026-10-24.md',
+  ...NOV4_FOCUSED_PATHS, 'docs/session-handoff-2026-11-04.md',
+  'docs/node24-runtime-pin-2026-11-04.md',
+]);
+
+/** PURE: return only the preserved November 4 document, not the new prefix. */
+function november4HistoryProjection(value) {
+  const text = String(value == null ? '' : value).replace(/\r\n/g, '\n');
+  const parts = text.split(NOV7_ARCHIVE_MARKER);
+  if (parts.length === 1) return text;
+  return parts.length === 2 ? parts[1].replace(/^\n/, '') : '';
+}
+
+/** PURE: historical bodies never satisfy November 7 requirements. */
+function november7CurrentText(value) {
+  return String(value == null ? '' : value).replace(/\r\n/g, '\n').split(NOV7_ARCHIVE_MARKER)[0];
+}
+
+/** PURE: explicit independent current requirements, including release limits. */
+function november7AuthorityProblems(value, { prompt = false, portable = false, role = '' } = {}) {
+  const raw = String(value == null ? '' : value);
+  const text = raw.replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
+  const problems = [];
+  const groups = [
+    ['reading route', ['docs/current-authority.md', NOV7_HANDOFF, 'docs/new-session-grounding-prompts.md']],
+    ['accepted identity', ['02e14316ab03952cba3fec99639696301fa616ec', 'dpl_HJ1GkoGUBiNK5V1yxdaUuuX3hfZ1', 'https://campusphere-cspc.vercel.app', 'Ready / Production / Current']],
+    ['canonical package', ['217 files / 8,670,034 bytes', '89e1a8496a2bf5796d720b1a6a725058533c9489b4f94c44b3647e512da796b2', 'source fingerprint is not immutable deployed-byte proof']],
+    ['runtime evidence classes', ['Deployment-bound /index function metadata selects Node.js 24.x', 'accepted build selected Node 24.x', 'separate project default', 'Exact executed function patch version is unavailable']],
+    ['unchanged runtime contracts', ['127 dependency records', 'node:24-bookworm-slim', 'Stylesheet v14', 'shell v61', '21 shell assets', 'guide format unchanged']],
+    ['dated staging and publisher', ['November 6 five-role staged acceptance', 'owner-assisted Department Administrator logout', '630.102 seconds', 'run #73 (41936882369)', 'Node 24.22.1 / npm 11.19.1', 'PUBLISHED outcome', 'not an executed application-function version']],
+    ['dated focused Production', ['November 7 dated Production evidence', 'November 7 focused Student Production checks passed', '4.868 seconds', 'Other roles were not repeated on Production', '618.741 seconds', '14 samples', 'maximum gap 52.107 seconds', 'sampled Warning/Error/Fatal 0/0/0', 'not a full QA or capacity pass']],
+    ['recovery limits', ['dpl_FZpxJ4VtLoGw1oMBaWBfkmwcgZnu', '59aaf6b6d84523edc77026a17bc16640c5f68456', 'cancelled without switching traffic', 'Live rollback was not performed', 'immediately previous Production deployment', 'Rollback does not restore database/session data or device caches and guides']],
+    ['unresolved evidence', ['exact promotion timestamp is unknown', 'interrupted promotion observation', 'live draft privacy untested', 'instruction lists explicitly empty', '1 minutes', 'Less than a minute', 'real campus directions remain deferred']],
+    ['bounded publication authorization', ['documentation publication is separately authorized', 'one scoped commit', 'one normal main push and its automatic unpromoted build', 'author follow-up review', 'No manual deployment, rebuild, Production promotion or settings change is authorized', 'final documentation SHA', 'external receipt', 'Do not invent them or assume success', 'limited to this publication task', 'authorization does not carry forward to new sessions']],
+    ['product and data boundaries', ['campus_route_steps', 'campus_route_instruction_lists', 'Owner-applied 0030', 'Supabase Auth is not used', 'Guests receive no News section', 'filtered before limits', 'Department Administrators remain restricted to /admin/news', '2,000 ms per attempt, two attempts and 200 ms retry delay']],
+    ['offline and local safety', ['IndexedDB', 'Cache Storage is shell-only', 'docker-compose.testing.yml', 'Localhost is not isolation', 'create no additional container set', 'Do not repair workspace dependencies automatically', 'Keep one writer', 'Never read environment files, credentials, cookies or private database backups']],
+    ['grounding boundary', ['tools/MCPs/skills', 'Initial grounding is read-only', 'no tests, servers, containers, browser', 'delegation, cross-thread messages', "Report and stop after grounding; wait for the owner's focused task", 'No new product task is selected']],
+  ];
+  for (const [label, expected] of groups) if (expected.some(part => !text.includes(part))) problems.push(label);
+  const unsupported = [
+    /documentation candidate is locally prepared and unpublished/i,
+    /No commit, push, build, promotion or settings change is authorized/i,
+    /(?:Publication and staged acceptance|Publisher verification) (?:are|is|remains?) pending/i,
+    /(?:Current|Released|Accepted) runtime (?:source |baseline )?(?:is |remains )?59aaf6b/i,
+    /7fdad589de7b3d680dbc26de2469e5148ba8aeac999df2fd7f67857e67cd42f2/,
+    /(?:Future sessions may (?:push|deploy|apply migrations)|Publication is authorized|Production promotion is authorized)/i,
+    /(?:Live rollback succeeded|Live rollback was rehearsed|Full QA passed|All five roles passed on Production)/i,
+    /(?:live )?draft privacy (?:was |is )?(?:verified|tested|passed)/i,
+    /(?:exact executed (?:function )?patch|exact promotion timestamp) (?:is|was) (?:24\.|verified)/i,
+  ];
+  if (unsupported.some(pattern => pattern.test(text))) problems.push('unsupported current claim');
+  if (prompt) {
+    if (!text.startsWith('You are ' + role + ', starting a fresh CampuSphere continuity session.')) problems.push('role identity');
+    for (const part of ['Read in order', 'git ls-remote origin refs/heads/main', 'Do not fetch, pull, switch, reset, clean or stage', 'applicable skill instructions', 'not installed']) if (!text.includes(part)) problems.push('prompt boundary');
+    if (portable && /[A-Z]:[\\/]Users[\\/]|C:[\\/]campusphere-secrets/i.test(raw)) problems.push('owner path in portable prompt');
+    if (portable && !text.includes('unavailable evidence')) problems.push('portable evidence boundary');
+  }
+  return problems;
+}
+
+/** PURE: all four current prompts must be complete and structurally unique. */
+function november7PromptBodies(value) {
+  const text = november7CurrentText(value);
+  const owners = extractReusablePrompts(text);
+  if (!owners) return null;
+  const result = { codex: owners.codex, claude: owners.claude };
+  for (const [key, role] of [['portableCodex', 'Codex'], ['portableClaude', 'Claude Code']]) {
+    const heading = '## Portable Teammate ' + role + ' Grounding Prompt (source-only)';
+    const lines = text.split('\n');
+    const indexes = lines.flatMap((line, i) => line === heading ? [i] : []);
+    if (indexes.length !== 1) return null;
+    const tail = lines.slice(indexes[0] + 1).join('\n').split(/^## /m)[0];
+    const match = /^```text\n([\s\S]+?)\n```$/m.exec(tail);
+    if (!match || !match[1].trim() || (tail.match(/^```/gm) || []).length !== 2) return null;
+    result[key] = match[1];
+  }
+  return (text.match(/^```/gm) || []).length === 8 ? result : null;
+}
+
+function runDocsCurrentGate(options = {}) {
+  const failures = runNovember4HistoricalDocsGate(options);
+  const rec = makeRecorder('docs-current-nov7');
+  const { ok } = rec;
+  const root = path.join(__dirname, '..');
+  const read = rel => fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8').replace(/\r\n/g, '\n') : '';
+  const section = value => {
+    const active = november7CurrentText(value), start = active.indexOf(NOV7_CURRENT_HEADING + '\n');
+    if (start < 0) return '';
+    const tail = active.slice(start + NOV7_CURRENT_HEADING.length);
+    const next = tail.search(/^## /m);
+    return (NOV7_CURRENT_HEADING + (next < 0 ? tail : tail.slice(0, next))).trim();
+  };
+  const paths = [...NOV4_CONTINUITY_PATHS, 'docs/current-authority.md', NOV7_HANDOFF];
+  const blocks = paths.map(rel => section(read(rel)));
+  for (let i = 0; i < paths.length; i++) {
+    const issues = november7AuthorityProblems(blocks[i]);
+    ok('independently complete November 7 context: ' + paths[i], blocks[i] !== '' && issues.length === 0);
+    issues.forEach(issue => console.error('    - November 7 ' + paths[i] + ': ' + issue));
+    const current = november7CurrentText(read(paths[i]));
+    ok('one November 7 continuity and date: ' + paths[i], current.split(NOV7_CURRENT_HEADING).length === 2 && /^Last updated: 2026-11-07 \(Asia\/Manila\)$/m.test(current));
+  }
+  ok('thirteen current continuity copies agree', blocks.every(Boolean) && new Set(blocks).size === 1);
+  for (const rel of NOV7_ENTRY_PATHS) {
+    const text = read(rel), current = november7CurrentText(text);
+    ok('current reading notice and preserved archive: ' + rel,
+      current.includes('<!-- NOVEMBER 7 AUTHORITY START -->') && current.includes(NOV7_HANDOFF) &&
+      current.includes('Accepted runtime source 02e1431') && current.includes('November 7 focused Production acceptance passed') &&
+      current.includes('documentation publication is separately authorized') && text.split(NOV7_ARCHIVE_MARKER).length === 2 &&
+      november4HistoryProjection(text).trim().length > 0);
+  }
+  const promptDoc = november7CurrentText(read('docs/new-session-grounding-prompts.md'));
+  const prompts = november7PromptBodies(promptDoc);
+  ok('exactly four complete current prompt blocks', prompts !== null);
+  const configs = [['codex', 'Codex', false], ['claude', 'Claude Code', false], ['portableCodex', 'Codex', true], ['portableClaude', 'Claude Code', true]];
+  for (const [key, role, portable] of configs) {
+    const issues = november7AuthorityProblems(prompts && prompts[key] || '', { prompt: true, role, portable });
+    ok('independent current prompt: ' + key, issues.length === 0);
+    issues.forEach(issue => console.error('    - November 7 prompt ' + key + ': ' + issue));
+  }
+  // Independently authored literal fixture, not copied or generated from live docs.
+  const fixture = 'Read docs/current-authority.md docs/session-handoff-2026-11-07.md docs/new-session-grounding-prompts.md. ' +
+    '02e14316ab03952cba3fec99639696301fa616ec dpl_HJ1GkoGUBiNK5V1yxdaUuuX3hfZ1 https://campusphere-cspc.vercel.app Ready / Production / Current. ' +
+    '217 files / 8,670,034 bytes 89e1a8496a2bf5796d720b1a6a725058533c9489b4f94c44b3647e512da796b2; source fingerprint is not immutable deployed-byte proof. ' +
+    'Deployment-bound /index function metadata selects Node.js 24.x; accepted build selected Node 24.x; separate project default. Exact executed function patch version is unavailable. ' +
+    '127 dependency records node:24-bookworm-slim Stylesheet v14 shell v61 21 shell assets guide format unchanged. ' +
+    'November 6 five-role staged acceptance; owner-assisted Department Administrator logout; 630.102 seconds; run #73 (41936882369); Node 24.22.1 / npm 11.19.1; PUBLISHED outcome; not an executed application-function version. ' +
+    'November 7 dated Production evidence; November 7 focused Student Production checks passed; 4.868 seconds; Other roles were not repeated on Production; 618.741 seconds; 14 samples; maximum gap 52.107 seconds; sampled Warning/Error/Fatal 0/0/0; not a full QA or capacity pass. ' +
+    'dpl_FZpxJ4VtLoGw1oMBaWBfkmwcgZnu 59aaf6b6d84523edc77026a17bc16640c5f68456; cancelled without switching traffic; Live rollback was not performed; immediately previous Production deployment; Rollback does not restore database/session data or device caches and guides. ' +
+    'exact promotion timestamp is unknown; interrupted promotion observation; live draft privacy untested; instruction lists explicitly empty; 1 minutes; Less than a minute; real campus directions remain deferred. ' +
+    'documentation publication is separately authorized: one scoped commit, one normal main push and its automatic unpromoted build; author follow-up review; No manual deployment, rebuild, Production promotion or settings change is authorized. The final documentation SHA belongs in an external receipt; Do not invent them or assume success. This authorization is limited to this publication task; authorization does not carry forward to new sessions. ' +
+    'campus_route_steps campus_route_instruction_lists Owner-applied 0030 Supabase Auth is not used; Guests receive no News section; filtered before limits; Department Administrators remain restricted to /admin/news; 2,000 ms per attempt, two attempts and 200 ms retry delay. ' +
+    'IndexedDB Cache Storage is shell-only docker-compose.testing.yml Localhost is not isolation; create no additional container set; Do not repair workspace dependencies automatically; Keep one writer; Never read environment files, credentials, cookies or private database backups. ' +
+    "tools/MCPs/skills Initial grounding is read-only: no tests, servers, containers, browser, delegation, cross-thread messages. Report and stop after grounding; wait for the owner's focused task. No new product task is selected.";
+  const mutations = [
+    ['source', '02e14316ab03952cba3fec99639696301fa616ec', '0000000000000000000000000000000000000000'],
+    ['deployment', 'dpl_HJ1GkoGUBiNK5V1yxdaUuuX3hfZ1', 'dpl_wrong'],
+    ['package hash', '89e1a8496a2bf5796d720b1a6a725058533c9489b4f94c44b3647e512da796b2', 'bad-hash'],
+    ['package size', '217 files / 8,670,034 bytes', '216 files / 8,670,034 bytes'],
+    ['executed patch limitation', 'Exact executed function patch version is unavailable', 'Exact executed function patch version was verified'],
+    ['draft limit', 'live draft privacy untested', 'live draft privacy tested'],
+    ['promotion time limit', 'exact promotion timestamp is unknown', 'exact promotion timestamp is verified'],
+    ['watch duration', '618.741 seconds', '60 seconds'],
+    ['watch gap', 'maximum gap 52.107 seconds', 'maximum gap 152.107 seconds'],
+    ['recovery', 'dpl_FZpxJ4VtLoGw1oMBaWBfkmwcgZnu', 'dpl_obsolete'],
+    ['publisher result', 'PUBLISHED outcome', 'publisher verification pending'],
+    ['publication boundary', 'one scoped commit, one normal main push and its automatic unpromoted build', 'unrestricted publishing'],
+    ['no inherited publication', 'limited to this publication task', 'all future publication tasks are authorized'],
+    ['grounding stop', "Report and stop after grounding; wait for the owner's focused task", 'Continue implementation immediately'],
+  ];
+  ok('independent November 7 literal fixture accepted', november7AuthorityProblems(fixture).length === 0);
+  for (const [label, from, to] of mutations) {
+    ok('independent November 7 rejection: ' + label, fixture.includes(from) && november7AuthorityProblems(fixture.split(from).join(to)).length > 0);
+    for (const [key, role, portable] of configs) {
+      const body = (prompts && prompts[key] || '').replace(/\s+/g, ' ');
+      ok(key + ' rejects ' + label, body.includes(from) && november7AuthorityProblems(body.split(from).join(to), { prompt: true, role, portable }).length > 0);
+    }
+  }
+  for (const claim of ['This documentation candidate is locally prepared and unpublished.', 'Publication is authorized.', 'Publication and staged acceptance are pending.', 'Publisher verification remains pending.', 'Future sessions may push.', 'Production promotion is authorized.', 'Live rollback succeeded.', 'All five roles passed on Production.', 'Full QA passed.']) {
+    ok('reject appended unsupported current claim: ' + claim, november7AuthorityProblems(fixture + ' ' + claim).length > 0);
+  }
+  for (const [key, role, portable] of configs) {
+    const body = prompts && prompts[key] || '';
+    ok(key + ' rejects role swap', november7AuthorityProblems(body.replace('You are ' + role + ',', 'You are Another Agent,'), { prompt: true, role, portable }).length > 0);
+    if (portable) ok(key + ' rejects owner-local evidence path', november7AuthorityProblems(body + '\nC:/Users/Owner/private-evidence', { prompt: true, role, portable }).length > 0);
+  }
+  ok('duplicate owner prompt rejected', november7PromptBodies(promptDoc + '\n## Codex Grounding Prompt\n\n```text\nduplicate\n```') === null);
+  ok('duplicate portable prompt rejected', november7PromptBodies(promptDoc + '\n## Portable Teammate Claude Code Grounding Prompt (source-only)\n\n```text\nduplicate\n```') === null);
+  ok('missing prompt fence rejected', november7PromptBodies(promptDoc.replace('```text', '```')) === null);
+  ok('empty prompt rejected', november7PromptBodies(promptDoc.replace(/```text\n[\s\S]+?\n```/, '```text\n\n```')) === null);
+  ok('new current text cannot satisfy missing November 4 history', november4HistoryProjection(fixture + '\n' + NOV7_ARCHIVE_MARKER + '\nmissing history') === 'missing history');
+  ok('history cannot satisfy missing November 7 context', section('missing current\n' + NOV7_ARCHIVE_MARKER + '\n' + NOV7_CURRENT_HEADING + '\n' + fixture) === '');
+  ok('duplicated archive fails closed', november4HistoryProjection(fixture + '\n' + NOV7_ARCHIVE_MARKER + '\na\n' + NOV7_ARCHIVE_MARKER + '\nb') === '');
+  const detail = november7CurrentText(read(NOV7_HANDOFF));
+  for (const required of ['production-verification-final-20261107.md', 'production-verification-final-20261107.json', 'acceptance-final-20261106.json', 'production-watch-20261107.jsonl', 'production-result.json', 'production-handoff.md', '41936882369', '126947461599', '12e92e7c66d76d231ef96d06d9a09bbb6e8873eb21344bff6e75fd7c649efbf6', '09:31:44.5836631', '09:38:11.6546592', '23:55:48.386', '00:06:07.026', 'scoped, not full PITR'])
+    ok('new handoff retains evidence/context: ' + required, detail.includes(required));
+  const nodeNote = november7CurrentText(read('docs/node24-runtime-pin-2026-11-04.md'));
+  ok('Node 24 note records completed release and bounded publication lifecycle', nodeNote.includes('Completed Node 24 release') && nodeNote.includes('This is not a pending application release') && nodeNote.includes('documentation publication is separately authorized') && nodeNote.includes('89e1a8496a2bf5796d720b1a6a725058533c9489b4f94c44b3647e512da796b2'));
+  const allFailures = failures.concat(rec.failures);
+  if (allFailures.length === 0) console.log('DOCS-CURRENT OK: November 7 release closeout and preserved historical gates passed.');
   return allFailures;
 }
 

@@ -1,3 +1,52 @@
+<!-- NOVEMBER 7 AUTHORITY START -->
+## Current handoff authority — November 7, 2026
+
+Read docs/current-authority.md and docs/session-handoff-2026-11-07.md first;
+copy the current role prompt from docs/new-session-grounding-prompts.md.
+Accepted runtime source 02e1431; November 7 focused Production acceptance passed.
+This documentation publication is separately authorized: one scoped commit,
+one normal main push and its automatic unpromoted build. Final identities and
+actual outcomes belong in an external receipt; this notice does not presume success.
+No promotion or settings change is authorized. Older approvals are dated history
+and grant no future authority. New sessions ground read-only, report and wait.
+<!-- NOVEMBER 7 AUTHORITY END -->
+
+Last updated: 2026-11-07 (Asia/Manila)
+
+## Completed Node 24 release — November 7 closeout
+
+The accepted source is 02e14316ab03952cba3fec99639696301fa616ec; deployment
+dpl_HJ1GkoGUBiNK5V1yxdaUuuX3hfZ1 was observed Ready / Production / Current
+on https://campusphere-cspc.vercel.app. Publication, five-role staged acceptance,
+scheduled publisher run #73 and focused Student Production acceptance are complete
+in their dated sanitized receipts. This is not a pending application release.
+
+Accepted canonical runtime: 217 files / 8,670,034 bytes, SHA-256
+89e1a8496a2bf5796d720b1a6a725058533c9489b4f94c44b3647e512da796b2;
+source identity is not immutable deployed-byte proof. Deployment-bound function
+metadata selects Node.js 24.x; exact executed patch version is unavailable.
+The fresh Production watch passed at 618.741 seconds / 14 samples / maximum gap
+52.107 seconds, sampled Warning/Error/Fatal 0/0/0. Live draft privacy remains
+untested; four tested instruction lists are explicitly empty. Exact promotion time
+is unknown; interrupted observations and earlier local results remain preserved.
+
+The original implementation and author follow-up review were not independent review.
+This documentation publication is separately authorized: one scoped commit,
+one normal main push and its automatic unpromoted build. Final identities and
+actual outcomes belong in an external receipt; success is not presumed here.
+Production promotion, manual deployment/rebuild and settings changes are excluded.
+Read the
+[November 7 handoff](session-handoff-2026-11-07.md) for source/deployment/recovery
+identities, named sanitized receipts, publisher result, cleanup and all evidence limits.
+The original pending-publication plan below is historical and must not be re-executed.
+
+## Historical source archive — November 4 and earlier
+
+Everything below the marker preserves the prior document unchanged. Its old
+"current", candidate, pending-work and permission statements describe their original
+dates. They are superseded by the November 7 authority and grant no future approval.
+
+<!-- NOVEMBER 7 ARCHIVED SOURCE START -->
 # Node 24 runtime selection — authorized staged-release candidate
 
 Date: November 4, 2026 (Asia/Manila).
