@@ -8,6 +8,8 @@
  * boundary, and server wiring together.
  * The runtime check imports the app in development/memory-session mode and
  * exercises only anonymous GET /healthz on an ephemeral local listener.
+ * --exclude-environment-template skips actual template reads; synthetic
+ * positive/rejection fixtures still verify the template validation policy.
  */
 
 const fs = require('fs');
@@ -17,6 +19,15 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (relativePath) => fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
+const ACTIVE_DATA_SOURCES = Object.freeze([
+  'AUTH_DATA_SOURCE', 'CONTENT_DATA_SOURCE', 'BUILDING_DATA_SOURCE',
+  'ROUTE_DATA_SOURCE', 'VR_DATA_SOURCE',
+]);
+const TEMPLATE_SETTINGS = Object.freeze([
+  'SESSION_SECRET', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY',
+  'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'OFFLINE_MAP_MANIFEST_URL',
+  'OFFLINE_MAP_SIGNING_PUBLIC_KEY',
+]);
 
 let checks = 0;
 let failures = 0;
@@ -53,11 +64,57 @@ function readComposeServiceNames(source) {
   return names;
 }
 
-function staticContracts() {
+function activeDataSourceProblems(source) {
+  const problems = ACTIVE_DATA_SOURCES.filter(name =>
+    !new RegExp(`^\\s+${name}:\\s*supabase\\s*$`, 'm').test(source));
+  if (/^\s*SCHEDULE_DATA_SOURCE\s*:/m.test(source)) problems.push('retired scheduling setting');
+  return problems;
+}
+
+function environmentTemplateProblems(source) {
+  const problems = TEMPLATE_SETTINGS.filter(name => !new RegExp(`^${name}=.+`, 'm').test(source));
+  if (/OFFLINE_MAP_SIGNING_PRIVATE_KEY/.test(source)) problems.push('private signing-key variable');
+  if (/sb_secret_[A-Za-z0-9_-]{20,}/.test(source) ||
+      /eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/.test(source)) problems.push('live key shape');
+  return problems;
+}
+
+function rejectionFixtures() {
+  // Literal independent fixtures prevent a coordinated change of expectations
+  // and configuration from silently removing an active backend requirement.
+  const compose = '    AUTH_DATA_SOURCE: supabase\n    CONTENT_DATA_SOURCE: supabase\n' +
+    '    BUILDING_DATA_SOURCE: supabase\n    ROUTE_DATA_SOURCE: supabase\n    VR_DATA_SOURCE: supabase\n';
+  check('fixtures', 'five current data sources are accepted', activeDataSourceProblems(compose).length === 0);
+  for (const name of ['AUTH_DATA_SOURCE', 'CONTENT_DATA_SOURCE', 'BUILDING_DATA_SOURCE', 'ROUTE_DATA_SOURCE', 'VR_DATA_SOURCE']) {
+    check('fixtures', `missing ${name} is rejected`,
+      activeDataSourceProblems(compose.replace(`    ${name}: supabase\n`, '')).includes(name));
+    check('fixtures', `non-Supabase ${name} is rejected`,
+      activeDataSourceProblems(compose.replace(`${name}: supabase`, `${name}: mysql`)).includes(name));
+  }
+  check('fixtures', 'restored scheduling configuration is rejected',
+    activeDataSourceProblems(compose + '    SCHEDULE_DATA_SOURCE: supabase\n').includes('retired scheduling setting'));
+  const template = 'SESSION_SECRET=placeholder\nSUPABASE_URL=placeholder\nSUPABASE_SERVICE_ROLE_KEY=placeholder\n' +
+    'GOOGLE_CLIENT_ID=placeholder\nGOOGLE_CLIENT_SECRET=placeholder\nOFFLINE_MAP_MANIFEST_URL=placeholder\n' +
+    'OFFLINE_MAP_SIGNING_PUBLIC_KEY=placeholder\n';
+  check('fixtures', 'synthetic environment template is accepted', environmentTemplateProblems(template).length === 0);
+  for (const name of ['SESSION_SECRET', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'GOOGLE_CLIENT_ID',
+    'GOOGLE_CLIENT_SECRET', 'OFFLINE_MAP_MANIFEST_URL', 'OFFLINE_MAP_SIGNING_PUBLIC_KEY']) {
+    check('fixtures', `missing template ${name} is rejected`,
+      environmentTemplateProblems(template.replace(`${name}=placeholder\n`, '')).includes(name));
+  }
+  check('fixtures', 'private signing-key variable is rejected',
+    environmentTemplateProblems(template + 'OFFLINE_MAP_SIGNING_PRIVATE_KEY=placeholder\n').includes('private signing-key variable'));
+  check('fixtures', 'synthetic live-key shape is rejected',
+    environmentTemplateProblems(template + 'UNSAFE=sb_secret_' + 'x'.repeat(24) + '\n').includes('live key shape'));
+}
+
+function staticContracts({ includeEnvironmentTemplate = true, environmentTemplate } = {}) {
   const server = read('server.js');
   const compose = read('docker-compose.yml');
   const testingCompose = read('docker-compose.testing.yml');
-  const envTemplate = read('deploy/ictu.env.example');
+  const envTemplate = includeEnvironmentTemplate
+    ? (environmentTemplate === undefined ? read('deploy/ictu.env.example') : environmentTemplate)
+    : null;
   const runbook = read('deploy/README-ICTU.md');
   const dockerignore = read('.dockerignore');
   const dockerfile = read('Dockerfile');
@@ -97,10 +154,11 @@ function staticContracts() {
   check('compose', 'runtime is fixed to production and trusted one-hop proxy',
     /NODE_ENV:\s*production/.test(compose) && /TRUST_PROXY:\s*["']1["']/.test(compose));
   check('compose', 'session store is fixed to Supabase', /SESSION_STORE:\s*supabase/.test(compose));
-  for (const name of ['AUTH_DATA_SOURCE', 'CONTENT_DATA_SOURCE', 'BUILDING_DATA_SOURCE',
-    'ROUTE_DATA_SOURCE', 'VR_DATA_SOURCE', 'SCHEDULE_DATA_SOURCE']) {
-    check('compose', `${name} is fixed to Supabase`, new RegExp(`${name}:\\s*supabase`).test(compose));
+  const dataSourceProblems = activeDataSourceProblems(compose);
+  for (const name of ACTIVE_DATA_SOURCES) {
+    check('compose', `${name} is fixed to Supabase`, !dataSourceProblems.includes(name));
   }
+  check('compose', 'retired scheduling setting stays absent', !dataSourceProblems.includes('retired scheduling setting'));
   check('compose', 'production map renderer is fixed to MapLibre', /MAP_RENDERER:\s*maplibre/.test(compose));
   check('compose', 'server-only Supabase settings are required substitutions',
     hasRequiredInterpolation(compose, 'SUPABASE_URL') &&
@@ -131,17 +189,16 @@ function staticContracts() {
     /retries:\s*3/.test(compose) && /start_period:\s*20s/.test(compose));
 
   console.log('\n[ICTU Docker] handoff and secret-boundary contracts');
-  for (const name of ['SESSION_SECRET', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY',
-    'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'OFFLINE_MAP_MANIFEST_URL',
-    'OFFLINE_MAP_SIGNING_PUBLIC_KEY']) {
-    check('env template', `${name} is represented by a placeholder`,
-      new RegExp(`^${name}=.+`, 'm').test(envTemplate));
+  if (includeEnvironmentTemplate) {
+    const templateProblems = environmentTemplateProblems(envTemplate);
+    for (const name of TEMPLATE_SETTINGS) {
+      check('env template', `${name} is represented by a placeholder`, !templateProblems.includes(name));
+    }
+    check('env template', 'template contains no private signing-key variable',
+      !templateProblems.includes('private signing-key variable'));
+    check('env template', 'template contains no live Supabase key or legacy service-role JWT',
+      !templateProblems.includes('live key shape'));
   }
-  check('env template', 'template contains no private signing-key variable',
-    !/OFFLINE_MAP_SIGNING_PRIVATE_KEY/.test(envTemplate));
-  check('env template', 'template contains no live Supabase key or legacy service-role JWT',
-    !/sb_secret_[A-Za-z0-9_-]{20,}/.test(envTemplate) &&
-    !/eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/.test(envTemplate));
   check('runbook', 'one-container external-Supabase architecture is explicit',
     /one Docker application container/i.test(runbook) &&
     /Supabase remains the external[\s\S]{0,100}PostgreSQL/i.test(runbook) &&
@@ -183,7 +240,6 @@ async function runtimeHealthContract() {
   process.env.BUILDING_DATA_SOURCE = 'mysql';
   process.env.ROUTE_DATA_SOURCE = 'mysql';
   process.env.VR_DATA_SOURCE = 'mysql';
-  process.env.SCHEDULE_DATA_SOURCE = 'mysql';
 
   // server.js loads dotenv for ordinary local development. Import from an
   // isolated empty working directory so this probe can never read the
@@ -233,8 +289,9 @@ async function runtimeHealthContract() {
   }
 }
 
-async function main() {
-  staticContracts();
+async function main({ includeEnvironmentTemplate = !process.argv.includes('--exclude-environment-template'), environmentTemplate } = {}) {
+  staticContracts({ includeEnvironmentTemplate, environmentTemplate });
+  rejectionFixtures();
   await runtimeHealthContract();
 
   if (failures > 0) {
@@ -246,7 +303,11 @@ async function main() {
   console.log(`\nICTU-DOCKER-DEPLOYMENT-PROBE OK: ${checks}/${checks}`);
 }
 
-main().catch(() => {
-  console.log('\nICTU-DOCKER-DEPLOYMENT-PROBE FAILED: unexpected sanitized failure');
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch(() => {
+    console.log('\nICTU-DOCKER-DEPLOYMENT-PROBE FAILED: unexpected sanitized failure');
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { activeDataSourceProblems, environmentTemplateProblems, main };
