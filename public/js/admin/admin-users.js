@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const map = {
       'student-cspc': { label: 'Student',    cls: 'bg-chart-1/10 text-chart-1 border-chart-1/20' },
       'instructor':   { label: 'Instructor', cls: 'bg-chart-2/10 text-chart-2 border-chart-2/20' },
-      'department-admin': { label: 'Department Administrator', cls:'bg-chart-4/10 text-chart-4 border-chart-4/20' },
+      'department-admin': { label: 'Department Admin', cls:'bg-chart-4/10 text-chart-4 border-chart-4/20' },
       'admin':        { label: 'Admin',      cls: 'bg-chart-4/10 text-chart-4 border-chart-4/20' },
       'guest':        { label: 'Guest',      cls: 'bg-muted text-muted-foreground border-border' }
     };
@@ -129,12 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderTable() {
     const filtered = allUsers.filter(u => {
       // Role filter
-      if (currentFilter.role !== 'all') {
-        if (currentFilter.role === 'student-cspc' && u.role !== 'student-cspc') return false;
-        if (currentFilter.role === 'instructor' && u.role !== 'instructor') return false;
-        if (currentFilter.role === 'admin' && u.role !== 'admin') return false;
-        if (currentFilter.role === 'guest' && u.role !== 'guest') return false;
-      }
+      if (currentFilter.role !== 'all' && u.role !== currentFilter.role) return false;
       // Status filter
       if (currentFilter.status !== 'all') {
         const online = isUserOnline(u.last_seen_at);
@@ -182,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </td>
         <td class="text-sm text-muted-foreground">${escapeHtml(u.email)}</td>
-        <td>${roleBadge(u.role)}<div class="text-xs" style="max-width:16rem;overflow-wrap:anywhere;">${escapeHtml(u.department_code||'')}</div></td>
+        <td>${roleBadge(u.role)}</td>
         <td>${statusBadge(u.last_seen_at)}</td>
         <td class="text-sm text-muted-foreground">${timeAgo(u.last_seen_at)}</td>
         <td>

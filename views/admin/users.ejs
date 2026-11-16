@@ -25,6 +25,35 @@
     <script src="/js/admin/main.js" defer></script>
     <script src="/js/admin/admin-users.js" defer></script>
     <style nonce="<%= cspNonce %>">
+        /* User filters keep long role names inside their own controls. */
+        .users-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        .users-filters {
+            display: flex;
+            flex: 1 1 32rem;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+        .users-search { flex: 1 1 14rem; min-width: 0; max-width: 28rem; }
+        .users-role-filter { flex: 0 1 15rem; width: 15rem; max-width: 100%; min-width: 0; }
+        .users-actions .ui-button, .users-search .ui-input { min-height: 44px; }
+        #role-filter-btn { width: 100%; height: auto; white-space: normal; gap: 0.5rem; }
+        #role-filter-btn > span { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+        #role-filter-btn > svg { flex-shrink: 0; margin-left: 0; }
+        #role-filter-menu {
+            width: 100%;
+            max-height: calc(50vh - 2rem);
+            max-height: calc(50dvh - 2rem);
+            overflow-y: auto;
+        }
+        #role-filter-menu .dropdown-menu-item { white-space: normal; overflow-wrap: anywhere; }
         /* Modal Styles */
         .modal-backdrop {
             display: none;
@@ -265,24 +294,23 @@
                     </div>
 
                     <!-- Actions Bar -->
-                    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
-                        style="display:flex; justify-content:space-between; align-items:center;">
-                        <div class="flex flex-1 items-center gap-3">
-                            <div class="relative flex-1 max-w-md w-full">
+                    <div class="users-actions">
+                        <div class="users-filters">
+                            <div class="users-search relative">
                                 <i data-lucide="search"
                                     class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
                                 <input id="user-search-input" type="text" placeholder="Search users..." class="ui-input pl-9"
                                     style="width:100%;">
                             </div>
-                            <div class="admin-filter-dropdown relative inline-block text-left">
+                            <div class="admin-filter-dropdown relative inline-block text-left users-role-filter">
                                 <button id="role-filter-btn"
                                     class="ui-button ui-button-outline ui-button-size-default dropdown-trigger flex items-center justify-between"
-                                    style="width:140px;" data-dropdown-target="role-filter-menu"
+                                    data-dropdown-target="role-filter-menu"
                                     aria-controls="role-filter-menu" aria-haspopup="menu" aria-expanded="false">
                                     <span>All Roles</span>
                                     <i data-lucide="chevron-down" class="h-4 w-4 opacity-50 ml-2"></i>
                                 </button>
-                                <div id="role-filter-menu" class="dropdown-menu-content p-1" data-dropdown-placement="anchor" role="menu" style="width:140px;">
+                                <div id="role-filter-menu" class="dropdown-menu-content p-1" data-dropdown-placement="anchor" role="menu">
                                     <button type="button" class="dropdown-menu-item bg-accent text-accent-foreground" data-value="all" role="menuitemradio" aria-checked="true">All Roles</button>
                                     <button type="button" class="dropdown-menu-item" data-value="student-cspc" role="menuitemradio" aria-checked="false">Student</button>
                                     <button type="button" class="dropdown-menu-item" data-value="instructor" role="menuitemradio" aria-checked="false">Instructor</button>

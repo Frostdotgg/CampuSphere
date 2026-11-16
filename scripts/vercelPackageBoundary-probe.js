@@ -73,15 +73,15 @@ const ROOT = path.join(__dirname, '..');
 const IGNORE_FILE = '.vercelignore';
 const VERCEL_JSON_FILE = 'vercel.json';
 
-/* Independent exact-byte authority for the November 4 local Node 24 candidate.
-   Only the two root package manifests differ from released source 59aaf6b.
+/* Independent exact-byte authority for the November 16 admin-role badge/filter candidate.
+   Only the admin-users client and users view differ from baseline 5affcc4 at runtime.
    Published fingerprints remain dated evidence in their release notes/receipts.
    Keep this pin local to the standalone probe so a coordinated documentation
    or quality-gate edit cannot silently bless changed deployable bytes. */
 const EXPECTED_PACKAGE_INVENTORY = Object.freeze({
   files: 217,
-  bytes: 8670034,
-  sha256: '89e1a8496a2bf5796d720b1a6a725058533c9489b4f94c44b3647e512da796b2',
+  bytes: 8670657,
+  sha256: 'b4424c3c34c4ac7d70accaa419ed816e0f1d23c806cca4e6aaab53d97bfe783e',
 });
 
 /* M12.P1-R8 label correction.

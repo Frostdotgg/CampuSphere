@@ -38,6 +38,7 @@ const supabaseMigration = read('database/supabase/0022_user_presence.sql');
 const client = read('public/js/user-presence.js');
 const adminClient = read('public/js/admin/admin-users.js');
 const adminController = read('controllers/adminController.js');
+const adminAreaGuard = read('middleware/departmentAccess.js');
 const adminView = read('views/admin/users.ejs');
 const privacy = read('views/privacy.ejs');
 const serviceWorker = read('public/sw.js');
@@ -135,7 +136,9 @@ check('failure', 'login remains non-blocking and warnings disclose no backend de
 
 console.log('\n[user presence] admin read contracts');
 check('admin route', 'presence snapshot is behind the existing admin role guard',
-  /router\.use\(requireRole\('admin'\)\)/.test(routes) &&
+  routes.indexOf('router.use(requireAdminArea)') >= 0 &&
+  routes.indexOf('router.use(requireAdminArea)') < routes.indexOf("router.get('/api/users/presence'") &&
+  /function requireAdminArea\(req, res, next\) \{[\s\S]*?return requireRole\('admin'\)\(req, res, next\);/.test(adminAreaGuard) &&
   /router\.get\(['"]\/api\/users\/presence['"],\s*presenceController\.adminSnapshot\)/.test(routes));
 check('admin response', 'snapshot exposes only serverNow, window, and reduced records',
   /serverNow/.test(service) && /onlineWindowSeconds/.test(service) &&
@@ -148,8 +151,8 @@ check('admin query', 'Supabase and MySQL admin paths use one batched presence re
   /LEFT JOIN user_presence/.test(adminController) &&
   !/forEach[\s\S]{0,300}listUserPresence/.test(adminController));
 check('admin query', 'user-list projection excludes password and other sensitive fields',
-  /\.select\('id, username, email, role, first_name, last_name, created_at'\)/.test(repository) &&
-  /SELECT u\.id, u\.username, u\.email, u\.role, u\.first_name, u\.last_name/.test(adminController) &&
+  /async function listAllUsersForAdmin\(\) \{[\s\S]*?\.select\('id, username, email, role, department_code, first_name, last_name, created_at'\)/.test(repository) &&
+  /SELECT u\.id, u\.username, u\.email, u\.role, u\.department_code, u\.first_name, u\.last_name/.test(adminController) &&
   !/SELECT u\.\*/.test(adminController));
 check('admin UI', 'labels, filters, and missing timestamps use Online/Offline/Never',
   /Online/.test(adminView) && /Offline/.test(adminView) && /Last seen/.test(adminView) &&
