@@ -1,3 +1,17 @@
+## Current authority — November 27, 2026
+
+Start with [current authority](current-authority.md) and the [November 27 handoff](session-handoff-2026-11-27.md).
+Use the current [grounding prompts](new-session-grounding-prompts.md) for a new session.
+
+The owner reported that the team passed the Final Defence. The next work is
+the final RSC system changes. Ground, report and wait for the owner’s final RSC list.
+
+## Historical source archive
+
+The material below retains earlier evidence, instructions, and approvals as
+dated history. Use the November 27 authority and prompts for new sessions.
+
+<!-- NOVEMBER 27 ARCHIVED SOURCE START -->
 <!-- NOVEMBER 7 AUTHORITY START -->
 ## Current handoff authority — November 7, 2026
 

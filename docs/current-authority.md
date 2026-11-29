@@ -1,3 +1,75 @@
+# CampuSphere current authority
+
+Last updated: 2026-11-27 (Asia/Manila)
+
+The owner reported that the team **passed the Final Defence**. The next work
+is the **final RSC system changes**. The final RSC list has not been supplied.
+Use the earlier POD slide and defence discussion as context. Start by grounding,
+then report and wait for the owner’s final RSC list before planning scope.
+
+## Source and release checkpoint
+
+- November 27 Git inspection found clean `main`, an empty index, zero stashes
+  and matching HEAD, local `main`, `origin/main` and remote `main` at
+  `2e51b16bef829c6f05337e7191dcd50c30eea4d7`. This is the pre-sync Git
+  checkpoint and latest verified runtime source. Recheck Git in a new session.
+- November 16–17 focused Vercel Production evidence identifies
+  `dpl_6kgZMamNNnXzitLG5WiWVGHazYUW`, observed Ready / Production / Current at
+  [the Vercel Production domain](https://campusphere-cspc.vercel.app). The Admin
+  Users role badge, exact filtering and selected-label wrapping passed
+  1,302 focused local checks plus staged and live verification, including real
+  200% zoom. These observations are dated.
+- Canonical runtime **217 files / 8,670,657 bytes**. Aggregate SHA-256
+  `b4424c3c34c4ac7d70accaa419ed816e0f1d23c806cca4e6aaab53d97bfe783e`.
+  Node 24.x, stylesheet v14, shell v61, 21 shell assets and guide format stay
+  as recorded for this runtime. A docs commit can change Git without changing it.
+- November 17 recovery inspection offered
+  `dpl_HJ1GkoGUBiNK5V1yxdaUuuX3hfZ1` / `02e1431` and was cancelled.
+  Rollback readiness verified; live rollback not rehearsed. Recheck eligibility
+  before any later release.
+- ICTU checker commit `5affcc4` and 880 focused laptop checks are separate
+  November 16 evidence. `campusphere.cspc.edu.ph` is the runbook’s intended
+  hostname. ICTU server acceptance and institutional handover remain unverified.
+
+## Current access decision and handoff
+
+Department Administrators are limited to `/admin/news` and supporting
+operations. **The assigned department is the default selection; editing is
+shared across departments.** The Admin Users release preserved this behavior.
+The earlier defence discussion identified assigned-department-only publishing
+as a possible RSC item to confirm. The final panel list determines that scope.
+Guests receive no News section and can see only eligible Campus-wide events
+for Everyone or Guests.
+
+Read [the November 27 handoff](session-handoff-2026-11-27.md) for scope, evidence
+limits and source routes. Copy the appropriate current block from the
+[grounding prompts](new-session-grounding-prompts.md), then consult the current
+notices in the applicable agent instructions and handoff. Initial grounding is
+read-only. Report and wait for the owner’s final RSC list. Previous approvals
+apply to their original tasks and do not carry forward.
+
+## Focused reading index
+
+- [ICTU Docker laptop verification and checker publication](ictu-docker-local-check-2026-11-16.md)
+  and [Admin Users badge and filter](admin-users-role-badge-2026-11-16.md).
+- [Node 24](node24-runtime-pin-2026-11-04.md) and the
+  [November 7 handoff](session-handoff-2026-11-07.md), which retain the earlier
+  feature ledger, publisher result, and dated release evidence.
+- [Editable route instructions](editable-route-instructions-2026-10-24.md),
+  [responsive map sidebar](map-sidebar-responsive-2026-10-24.md), and the
+  [admin campus-map workspace](admin-campus-map-organization-2026-10-25.md)
+  and [Vehicle editor](vehicle-route-editor-close-2026-10-26.md).
+- [Announcement reader](dashboard-announcements-2026-10-25.md),
+  [announcement links](dashboard-announcement-link-2026-10-27.md),
+  [Guest visibility](guest-content-visibility-2026-10-27.md), and
+  [responsive navbar](navbar-zoom-2026-10-25.md).
+
+## Historical source archive
+
+The material below retains earlier evidence, instructions, and approvals as
+dated history. Use the November 27 authority and prompts for new sessions.
+
+<!-- NOVEMBER 27 ARCHIVED SOURCE START -->
 <!-- NOVEMBER 7 AUTHORITY START -->
 ## Current handoff authority — November 7, 2026
 

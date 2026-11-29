@@ -1,3 +1,19 @@
+## Current authority — November 27, 2026
+
+Start with [current authority](current-authority.md) and the [November 27 handoff](session-handoff-2026-11-27.md).
+Use the current [grounding prompts](new-session-grounding-prompts.md) for a new session.
+
+The owner reported that the team passed the Final Defence. The next work is
+the final RSC system changes. Ground, report and wait for the owner’s final RSC list.
+
+The checker was published in 5affcc4 on November 16. The previous local-only and pending-publication sections below are dated history. The normal Student logout and guide-removal follow-up passed on the laptop. ICTU server acceptance and institutional handover remain unverified.
+
+## Historical source archive
+
+The material below retains earlier evidence, instructions, and approvals as
+dated history. Use the November 27 authority and prompts for new sessions.
+
+<!-- NOVEMBER 27 ARCHIVED SOURCE START -->
 # ICTU Docker check refresh — November 16, 2026
 
 ## Authorized GitHub publication — November 16

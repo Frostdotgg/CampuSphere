@@ -1,3 +1,173 @@
+# CampuSphere new-session grounding prompts
+
+Last updated: 2026-11-27 (Asia/Manila)
+
+Copy one complete text block for the agent and workspace you will use.
+Read [current authority](current-authority.md) and the
+[November 27 handoff](session-handoff-2026-11-27.md) in that session.
+
+## Codex owner-machine prompt
+
+```text
+You are Codex, starting a fresh CampuSphere session for the final RSC.
+
+Owner-machine checkout: C:/Users/FROST.GG/Desktop/CampuSphere v1. Verify the actual repo root. Use only named sanitized receipts under C:/Users/FROST.GG/.codex/backups if present.
+
+The owner reported that the team passed the Final Defence. The final RSC list has not been supplied. The earlier POD slide and defence discussion are context. Ground, report and wait for the owner’s final RSC list. Once provided, plan the changes from the confirmed panel wording. Agree the scope and acceptance checks with the owner before implementation.
+
+Read in order:
+1. docs/current-authority.md, then docs/session-handoff-2026-11-27.md. Read the November 27 active sections first.
+2. AGENTS.md and CODEX_HANDOFF.md. Check the companion agent instructions if sharing this checkout. Read the current notices in plan.md and ROADMAP.md.
+3. docs/admin-users-role-badge-2026-11-16.md, docs/ictu-docker-local-check-2026-11-16.md, and deploy/README-ICTU.md. Use the handoff and current-authority index for focused feature notes. Read the November 7 handoff as dated history, including its product ledger and source map.
+4. Read only the relevant source and config from the November 27 source map. Start with middleware/departmentAccess.js and the Admin News controller and repository if the later RSC task concerns department scope. For other items use the map, content, session, offline, or deployment sources linked there.
+
+Git in this session: inspect repository root, branch, HEAD, local main, cached origin/main, git status, index, untracked paths and stashes. Use git ls-remote origin refs/heads/main to check remote main. Preserve pending work. No fetch, pull, switch, reset, clean, stage or commit during grounding. Report missing remote access or different refs. On November 27 source inspection, clean main and remote main matched 2e51b16bef829c6f05337e7191dcd50c30eea4d7 before this sync. A later documentation-only Git tip can retain this runtime.
+
+Dated baseline: the November 16–17 Admin Users release, source 2e51b16bef829c6f05337e7191dcd50c30eea4d7 and Vercel deployment dpl_6kgZMamNNnXzitLG5WiWVGHazYUW, was verified at https://campusphere-cspc.vercel.app. It corrected the badge, exact role matching and long selected label. The release passed 1,302 focused local checks plus staging and live checks, including real 200% zoom. Monitoring was sampled with gaps. The inspected recovery build was dpl_HJ1GkoGUBiNK5V1yxdaUuuX3hfZ1 / 02e1431. Rollback readiness verified; live rollback not rehearsed.
+The baseline runtime is 217 files / 8,670,657 bytes, SHA-256 b4424c3c34c4ac7d70accaa419ed816e0f1d23c806cca4e6aaab53d97bfe783e. Node 24.x, stylesheet v14, shell v61, 21 shell assets and guide format remain the recorded baseline. Source identity alone does not prove all deployed bytes or the exact cloud patch version. No fresh vendor or application checks belong to grounding.
+ICTU checker commit 5affcc4 had 880 focused laptop checks and a later normal guide/logout cleanup pass. The runbook names campusphere.cspc.edu.ph as the intended ICTU hostname. ICTU server acceptance and institutional handover remain unverified. Keep laptop, Vercel, institutional and owner-reported evidence distinct.
+
+Preserve these decisions:
+- Scheduling is retired, with possible CES integration left as future work. Retain legitimate legacy references and deletion safeguards.
+- Department Administrators can use /admin/news and supporting operations. The assigned department is the default selection. Editing is shared across departments. A CCS Department Administrator can select another department when composing a post. The role badge fix preserved access rules. Treat assigned-department-only publishing as a possible requirement to confirm from the final RSC, not as implemented.
+- Guests receive no News section, announcement data or announcement bell link. Exact university-wide Events for Everyone or Guests are filtered before limits. Preserve supported News audiences and draft privacy. Student ?section=news and Instructor ?section=announcements open the correct reading panels with escaped full text.
+- Preserve the building-list-first map, mobile sheet and visible focus behavior, Clear Route, Vehicle/Walking geometry, VR, and four separate entry/exit instruction lists. Migration 0030 was owner-applied in the dated evidence. Do not apply it again during grounding.
+- Preserve navbar compact mode at 1400 CSS pixels, separate 768px map breakpoint, Admin map workspaces and pagination, and the Vehicle editor header above the scrolling form.
+- Keep Express sessions, bcrypt and Google OAuth, Supabase/PostgreSQL data and sessions, MySQL fallback, role/CSRF/CSP protections and revocation. IndexedDB holds explicitly downloaded guide and PMTiles data. Cache Storage holds offline shell assets. Guides and owner sessions must be preserved.
+
+Discover the tools, MCPs and skills exposed to Codex in this session. Read applicable skill instructions before using the capability. Use read-only file, search and Git tools to ground. If a CampuSphere grounding skill is available, follow the current authority reading order and owner scope. Report capability gaps. Browser use, code review, UI work and vendor inspections may use task-relevant tools later only when authorized. Do not assume the other agent shares these integrations. Availability grants no service access.
+
+For later authorized local checks, reuse docker-compose.testing.yml with the existing protected Compose input C:/campusphere-secrets/campusphere-local-supabase.env. Use the established startup, ps, and /healthz flow from the handoff and November 7 history. Let Compose consume the file without reading, printing or copying it.
+Localhost can use shared Supabase. Ordinary checks are read-only for shared campus records. Reuse existing verified isolated fixtures for synthetic writes. Create no extra app/MySQL/relay set. Keep a single writer, existing volumes, protected files, dependencies, owner sessions and guides. Keep environment files, credentials, cookies and private database backups out of reads and evidence.
+
+Initial grounding is read-only. No tests, app startup, Docker, browser/vendor access, database access, edits, dependency repair, delegation, cross-thread messages or publishing. Earlier approvals are historical and do not carry forward. The handoff publication does not authorize RSC implementation, shared-data changes, migrations, releases or ICTU server operations.
+
+Deliver a short grounding report with verified Git/reference state, important decisions, dated evidence and its limitations, discrepancies, unavailable evidence, and the immediate next action. Then wait for the owner’s final RSC list.
+```
+
+## Claude Code owner-machine prompt
+
+```text
+You are Claude Code, starting a fresh CampuSphere session for the final RSC.
+
+Owner-machine checkout: C:/Users/FROST.GG/Desktop/CampuSphere v1. Verify the actual repo root. Use only named sanitized receipts under C:/Users/FROST.GG/.codex/backups if present.
+
+The owner reported that the team passed the Final Defence. The final RSC list has not been supplied. The earlier POD slide and defence discussion are context. Ground, report and wait for the owner’s final RSC list. Once provided, plan the changes from the confirmed panel wording. Agree the scope and acceptance checks with the owner before implementation.
+
+Read in order:
+1. docs/current-authority.md, then docs/session-handoff-2026-11-27.md. Read the November 27 active sections first.
+2. CLAUDE.md and CLAUDE_HANDOFF.md. Check the companion agent instructions if sharing this checkout. Read the current notices in plan.md and ROADMAP.md.
+3. docs/admin-users-role-badge-2026-11-16.md, docs/ictu-docker-local-check-2026-11-16.md, and deploy/README-ICTU.md. Use the handoff and current-authority index for focused feature notes. Read the November 7 handoff as dated history, including its product ledger and source map.
+4. Read only the relevant source and config from the November 27 source map. Start with middleware/departmentAccess.js and the Admin News controller and repository if the later RSC task concerns department scope. For other items use the map, content, session, offline, or deployment sources linked there.
+
+Git in this session: inspect repository root, branch, HEAD, local main, cached origin/main, git status, index, untracked paths and stashes. Use git ls-remote origin refs/heads/main to check remote main. Preserve pending work. No fetch, pull, switch, reset, clean, stage or commit during grounding. Report missing remote access or different refs. On November 27 source inspection, clean main and remote main matched 2e51b16bef829c6f05337e7191dcd50c30eea4d7 before this sync. A later documentation-only Git tip can retain this runtime.
+
+Dated baseline: the November 16–17 Admin Users release, source 2e51b16bef829c6f05337e7191dcd50c30eea4d7 and Vercel deployment dpl_6kgZMamNNnXzitLG5WiWVGHazYUW, was verified at https://campusphere-cspc.vercel.app. It corrected the badge, exact role matching and long selected label. The release passed 1,302 focused local checks plus staging and live checks, including real 200% zoom. Monitoring was sampled with gaps. The inspected recovery build was dpl_HJ1GkoGUBiNK5V1yxdaUuuX3hfZ1 / 02e1431. Rollback readiness verified; live rollback not rehearsed.
+The baseline runtime is 217 files / 8,670,657 bytes, SHA-256 b4424c3c34c4ac7d70accaa419ed816e0f1d23c806cca4e6aaab53d97bfe783e. Node 24.x, stylesheet v14, shell v61, 21 shell assets and guide format remain the recorded baseline. Source identity alone does not prove all deployed bytes or the exact cloud patch version. No fresh vendor or application checks belong to grounding.
+ICTU checker commit 5affcc4 had 880 focused laptop checks and a later normal guide/logout cleanup pass. The runbook names campusphere.cspc.edu.ph as the intended ICTU hostname. ICTU server acceptance and institutional handover remain unverified. Keep laptop, Vercel, institutional and owner-reported evidence distinct.
+
+Preserve these decisions:
+- Scheduling is retired, with possible CES integration left as future work. Retain legitimate legacy references and deletion safeguards.
+- Department Administrators can use /admin/news and supporting operations. The assigned department is the default selection. Editing is shared across departments. A CCS Department Administrator can select another department when composing a post. The role badge fix preserved access rules. Treat assigned-department-only publishing as a possible requirement to confirm from the final RSC, not as implemented.
+- Guests receive no News section, announcement data or announcement bell link. Exact university-wide Events for Everyone or Guests are filtered before limits. Preserve supported News audiences and draft privacy. Student ?section=news and Instructor ?section=announcements open the correct reading panels with escaped full text.
+- Preserve the building-list-first map, mobile sheet and visible focus behavior, Clear Route, Vehicle/Walking geometry, VR, and four separate entry/exit instruction lists. Migration 0030 was owner-applied in the dated evidence. Do not apply it again during grounding.
+- Preserve navbar compact mode at 1400 CSS pixels, separate 768px map breakpoint, Admin map workspaces and pagination, and the Vehicle editor header above the scrolling form.
+- Keep Express sessions, bcrypt and Google OAuth, Supabase/PostgreSQL data and sessions, MySQL fallback, role/CSRF/CSP protections and revocation. IndexedDB holds explicitly downloaded guide and PMTiles data. Cache Storage holds offline shell assets. Guides and owner sessions must be preserved.
+
+Discover the tools, MCPs and skills exposed to Claude Code in this session. Read applicable skill instructions before using the capability. Use read-only file, search and Git tools to ground. If a CampuSphere grounding skill is available, follow the current authority reading order and owner scope. Report capability gaps. Browser use, code review, UI work and vendor inspections may use task-relevant tools later only when authorized. Do not assume the other agent shares these integrations. Availability grants no service access.
+
+For later authorized local checks, reuse docker-compose.testing.yml with the existing protected Compose input C:/campusphere-secrets/campusphere-local-supabase.env. Use the established startup, ps, and /healthz flow from the handoff and November 7 history. Let Compose consume the file without reading, printing or copying it.
+Localhost can use shared Supabase. Ordinary checks are read-only for shared campus records. Reuse existing verified isolated fixtures for synthetic writes. Create no extra app/MySQL/relay set. Keep a single writer, existing volumes, protected files, dependencies, owner sessions and guides. Keep environment files, credentials, cookies and private database backups out of reads and evidence.
+
+Initial grounding is read-only. No tests, app startup, Docker, browser/vendor access, database access, edits, dependency repair, delegation, cross-thread messages or publishing. Earlier approvals are historical and do not carry forward. The handoff publication does not authorize RSC implementation, shared-data changes, migrations, releases or ICTU server operations.
+
+Deliver a short grounding report with verified Git/reference state, important decisions, dated evidence and its limitations, discrepancies, unavailable evidence, and the immediate next action. Then wait for the owner’s final RSC list.
+```
+
+## Codex portable prompt
+
+```text
+You are Codex, starting a fresh CampuSphere session for the final RSC.
+
+Portable checkout: discover the repository root in your current workspace. Use repository-relative paths and the sanitized committed summaries. Treat owner-local receipts as unavailable evidence unless separately supplied.
+
+The owner reported that the team passed the Final Defence. The final RSC list has not been supplied. The earlier POD slide and defence discussion are context. Ground, report and wait for the owner’s final RSC list. Once provided, plan the changes from the confirmed panel wording. Agree the scope and acceptance checks with the owner before implementation.
+
+Read in order:
+1. docs/current-authority.md, then docs/session-handoff-2026-11-27.md. Read the November 27 active sections first.
+2. AGENTS.md and CODEX_HANDOFF.md. Check the companion agent instructions if sharing this checkout. Read the current notices in plan.md and ROADMAP.md.
+3. docs/admin-users-role-badge-2026-11-16.md, docs/ictu-docker-local-check-2026-11-16.md, and deploy/README-ICTU.md. Use the handoff and current-authority index for focused feature notes. Read the November 7 handoff as dated history, including its product ledger and source map.
+4. Read only the relevant source and config from the November 27 source map. Start with middleware/departmentAccess.js and the Admin News controller and repository if the later RSC task concerns department scope. For other items use the map, content, session, offline, or deployment sources linked there.
+
+Git in this session: inspect repository root, branch, HEAD, local main, cached origin/main, git status, index, untracked paths and stashes. Use git ls-remote origin refs/heads/main to check remote main. Preserve pending work. No fetch, pull, switch, reset, clean, stage or commit during grounding. Report missing remote access or different refs. On November 27 source inspection, clean main and remote main matched 2e51b16bef829c6f05337e7191dcd50c30eea4d7 before this sync. A later documentation-only Git tip can retain this runtime.
+
+Dated baseline: the November 16–17 Admin Users release, source 2e51b16bef829c6f05337e7191dcd50c30eea4d7 and Vercel deployment dpl_6kgZMamNNnXzitLG5WiWVGHazYUW, was verified at https://campusphere-cspc.vercel.app. It corrected the badge, exact role matching and long selected label. The release passed 1,302 focused local checks plus staging and live checks, including real 200% zoom. Monitoring was sampled with gaps. The inspected recovery build was dpl_HJ1GkoGUBiNK5V1yxdaUuuX3hfZ1 / 02e1431. Rollback readiness verified; live rollback not rehearsed.
+The baseline runtime is 217 files / 8,670,657 bytes, SHA-256 b4424c3c34c4ac7d70accaa419ed816e0f1d23c806cca4e6aaab53d97bfe783e. Node 24.x, stylesheet v14, shell v61, 21 shell assets and guide format remain the recorded baseline. Source identity alone does not prove all deployed bytes or the exact cloud patch version. No fresh vendor or application checks belong to grounding.
+ICTU checker commit 5affcc4 had 880 focused laptop checks and a later normal guide/logout cleanup pass. The runbook names campusphere.cspc.edu.ph as the intended ICTU hostname. ICTU server acceptance and institutional handover remain unverified. Keep laptop, Vercel, institutional and owner-reported evidence distinct.
+
+Preserve these decisions:
+- Scheduling is retired, with possible CES integration left as future work. Retain legitimate legacy references and deletion safeguards.
+- Department Administrators can use /admin/news and supporting operations. The assigned department is the default selection. Editing is shared across departments. A CCS Department Administrator can select another department when composing a post. The role badge fix preserved access rules. Treat assigned-department-only publishing as a possible requirement to confirm from the final RSC, not as implemented.
+- Guests receive no News section, announcement data or announcement bell link. Exact university-wide Events for Everyone or Guests are filtered before limits. Preserve supported News audiences and draft privacy. Student ?section=news and Instructor ?section=announcements open the correct reading panels with escaped full text.
+- Preserve the building-list-first map, mobile sheet and visible focus behavior, Clear Route, Vehicle/Walking geometry, VR, and four separate entry/exit instruction lists. Migration 0030 was owner-applied in the dated evidence. Do not apply it again during grounding.
+- Preserve navbar compact mode at 1400 CSS pixels, separate 768px map breakpoint, Admin map workspaces and pagination, and the Vehicle editor header above the scrolling form.
+- Keep Express sessions, bcrypt and Google OAuth, Supabase/PostgreSQL data and sessions, MySQL fallback, role/CSRF/CSP protections and revocation. IndexedDB holds explicitly downloaded guide and PMTiles data. Cache Storage holds offline shell assets. Guides and owner sessions must be preserved.
+
+Discover the tools, MCPs and skills exposed to Codex in this session. Read applicable skill instructions before using the capability. Use read-only file, search and Git tools to ground. If a CampuSphere grounding skill is available, follow the current authority reading order and owner scope. Report capability gaps. Browser use, code review, UI work and vendor inspections may use task-relevant tools later only when authorized. Do not assume the other agent shares these integrations. Availability grants no service access.
+
+For later authorized local checks, reuse docker-compose.testing.yml with the owner-designated protected Compose input when available. Use the established startup, ps, and /healthz flow. Have Compose consume the input without reading, printing, or copying it. Report missing owner-local setup.
+Localhost can use shared Supabase. Ordinary checks are read-only for shared campus records. Reuse existing verified isolated fixtures for synthetic writes. Create no extra app/MySQL/relay set. Keep a single writer, existing volumes, protected files, dependencies, owner sessions and guides. Keep environment files, credentials, cookies and private database backups out of reads and evidence.
+
+Initial grounding is read-only. No tests, app startup, Docker, browser/vendor access, database access, edits, dependency repair, delegation, cross-thread messages or publishing. Earlier approvals are historical and do not carry forward. The handoff publication does not authorize RSC implementation, shared-data changes, migrations, releases or ICTU server operations.
+
+Deliver a short grounding report with verified Git/reference state, important decisions, dated evidence and its limitations, discrepancies, unavailable evidence, and the immediate next action. Then wait for the owner’s final RSC list.
+```
+
+## Claude Code portable prompt
+
+```text
+You are Claude Code, starting a fresh CampuSphere session for the final RSC.
+
+Portable checkout: discover the repository root in your current workspace. Use repository-relative paths and the sanitized committed summaries. Treat owner-local receipts as unavailable evidence unless separately supplied.
+
+The owner reported that the team passed the Final Defence. The final RSC list has not been supplied. The earlier POD slide and defence discussion are context. Ground, report and wait for the owner’s final RSC list. Once provided, plan the changes from the confirmed panel wording. Agree the scope and acceptance checks with the owner before implementation.
+
+Read in order:
+1. docs/current-authority.md, then docs/session-handoff-2026-11-27.md. Read the November 27 active sections first.
+2. CLAUDE.md and CLAUDE_HANDOFF.md. Check the companion agent instructions if sharing this checkout. Read the current notices in plan.md and ROADMAP.md.
+3. docs/admin-users-role-badge-2026-11-16.md, docs/ictu-docker-local-check-2026-11-16.md, and deploy/README-ICTU.md. Use the handoff and current-authority index for focused feature notes. Read the November 7 handoff as dated history, including its product ledger and source map.
+4. Read only the relevant source and config from the November 27 source map. Start with middleware/departmentAccess.js and the Admin News controller and repository if the later RSC task concerns department scope. For other items use the map, content, session, offline, or deployment sources linked there.
+
+Git in this session: inspect repository root, branch, HEAD, local main, cached origin/main, git status, index, untracked paths and stashes. Use git ls-remote origin refs/heads/main to check remote main. Preserve pending work. No fetch, pull, switch, reset, clean, stage or commit during grounding. Report missing remote access or different refs. On November 27 source inspection, clean main and remote main matched 2e51b16bef829c6f05337e7191dcd50c30eea4d7 before this sync. A later documentation-only Git tip can retain this runtime.
+
+Dated baseline: the November 16–17 Admin Users release, source 2e51b16bef829c6f05337e7191dcd50c30eea4d7 and Vercel deployment dpl_6kgZMamNNnXzitLG5WiWVGHazYUW, was verified at https://campusphere-cspc.vercel.app. It corrected the badge, exact role matching and long selected label. The release passed 1,302 focused local checks plus staging and live checks, including real 200% zoom. Monitoring was sampled with gaps. The inspected recovery build was dpl_HJ1GkoGUBiNK5V1yxdaUuuX3hfZ1 / 02e1431. Rollback readiness verified; live rollback not rehearsed.
+The baseline runtime is 217 files / 8,670,657 bytes, SHA-256 b4424c3c34c4ac7d70accaa419ed816e0f1d23c806cca4e6aaab53d97bfe783e. Node 24.x, stylesheet v14, shell v61, 21 shell assets and guide format remain the recorded baseline. Source identity alone does not prove all deployed bytes or the exact cloud patch version. No fresh vendor or application checks belong to grounding.
+ICTU checker commit 5affcc4 had 880 focused laptop checks and a later normal guide/logout cleanup pass. The runbook names campusphere.cspc.edu.ph as the intended ICTU hostname. ICTU server acceptance and institutional handover remain unverified. Keep laptop, Vercel, institutional and owner-reported evidence distinct.
+
+Preserve these decisions:
+- Scheduling is retired, with possible CES integration left as future work. Retain legitimate legacy references and deletion safeguards.
+- Department Administrators can use /admin/news and supporting operations. The assigned department is the default selection. Editing is shared across departments. A CCS Department Administrator can select another department when composing a post. The role badge fix preserved access rules. Treat assigned-department-only publishing as a possible requirement to confirm from the final RSC, not as implemented.
+- Guests receive no News section, announcement data or announcement bell link. Exact university-wide Events for Everyone or Guests are filtered before limits. Preserve supported News audiences and draft privacy. Student ?section=news and Instructor ?section=announcements open the correct reading panels with escaped full text.
+- Preserve the building-list-first map, mobile sheet and visible focus behavior, Clear Route, Vehicle/Walking geometry, VR, and four separate entry/exit instruction lists. Migration 0030 was owner-applied in the dated evidence. Do not apply it again during grounding.
+- Preserve navbar compact mode at 1400 CSS pixels, separate 768px map breakpoint, Admin map workspaces and pagination, and the Vehicle editor header above the scrolling form.
+- Keep Express sessions, bcrypt and Google OAuth, Supabase/PostgreSQL data and sessions, MySQL fallback, role/CSRF/CSP protections and revocation. IndexedDB holds explicitly downloaded guide and PMTiles data. Cache Storage holds offline shell assets. Guides and owner sessions must be preserved.
+
+Discover the tools, MCPs and skills exposed to Claude Code in this session. Read applicable skill instructions before using the capability. Use read-only file, search and Git tools to ground. If a CampuSphere grounding skill is available, follow the current authority reading order and owner scope. Report capability gaps. Browser use, code review, UI work and vendor inspections may use task-relevant tools later only when authorized. Do not assume the other agent shares these integrations. Availability grants no service access.
+
+For later authorized local checks, reuse docker-compose.testing.yml with the owner-designated protected Compose input when available. Use the established startup, ps, and /healthz flow. Have Compose consume the input without reading, printing, or copying it. Report missing owner-local setup.
+Localhost can use shared Supabase. Ordinary checks are read-only for shared campus records. Reuse existing verified isolated fixtures for synthetic writes. Create no extra app/MySQL/relay set. Keep a single writer, existing volumes, protected files, dependencies, owner sessions and guides. Keep environment files, credentials, cookies and private database backups out of reads and evidence.
+
+Initial grounding is read-only. No tests, app startup, Docker, browser/vendor access, database access, edits, dependency repair, delegation, cross-thread messages or publishing. Earlier approvals are historical and do not carry forward. The handoff publication does not authorize RSC implementation, shared-data changes, migrations, releases or ICTU server operations.
+
+Deliver a short grounding report with verified Git/reference state, important decisions, dated evidence and its limitations, discrepancies, unavailable evidence, and the immediate next action. Then wait for the owner’s final RSC list.
+```
+
+## Historical source archive
+
+The material below retains earlier evidence, instructions, and approvals as
+dated history. Use the November 27 authority and prompts for new sessions.
+
+<!-- NOVEMBER 27 ARCHIVED SOURCE START -->
 <!-- NOVEMBER 7 AUTHORITY START -->
 ## Current handoff authority — November 7, 2026
 

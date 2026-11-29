@@ -11992,6 +11992,172 @@ function runNovember4HistoricalDocsGate(options = {}) {
 
 // November 7 is a separate authority layer. History is projected only from the
 // archive body; newly prepended conclusions cannot repair a missing older check.
+// The post-defence layer preserves those original November 7 inputs as history.
+const POST_DEFENCE_ARCHIVE_MARKER = '<!-- NOVEMBER 27 ARCHIVED SOURCE START -->';
+const POST_DEFENCE_AUTHORITY = 'docs/current-authority.md';
+const POST_DEFENCE_HANDOFF = 'docs/session-handoff-2026-11-27.md';
+const POST_DEFENCE_PROMPTS = 'docs/new-session-grounding-prompts.md';
+const POST_DEFENCE_ADMIN = 'docs/admin-users-role-badge-2026-11-16.md';
+const POST_DEFENCE_ICTU = 'docs/ictu-docker-local-check-2026-11-16.md';
+const POST_DEFENCE_PROMPT_ROLES = Object.freeze([
+  { heading: 'Codex owner-machine prompt', role: 'Codex', entry: 'AGENTS.md', guide: 'CODEX_HANDOFF.md', portable: false },
+  { heading: 'Claude Code owner-machine prompt', role: 'Claude Code', entry: 'CLAUDE.md', guide: 'CLAUDE_HANDOFF.md', portable: false },
+  { heading: 'Codex portable prompt', role: 'Codex', entry: 'AGENTS.md', guide: 'CODEX_HANDOFF.md', portable: true },
+  { heading: 'Claude Code portable prompt', role: 'Claude Code', entry: 'CLAUDE.md', guide: 'CLAUDE_HANDOFF.md', portable: true },
+]);
+
+function postDefenceArchiveParts(value) {
+  return String(value ?? '').replace(/\r\n/g, '\n').split(POST_DEFENCE_ARCHIVE_MARKER);
+}
+
+function november7HistoryProjection(value) {
+  const parts = postDefenceArchiveParts(value);
+  if (parts.length === 1) return parts[0];
+  return parts.length === 2 ? parts[1].replace(/^\n/, '') : '';
+}
+
+function postDefenceCurrentText(value) {
+  const parts = postDefenceArchiveParts(value);
+  return parts.length <= 2 ? parts[0].trim() : '';
+}
+
+function postDefenceEvidenceProblems(value) {
+  const text = String(value ?? '').replace(/[`*]/g, '').replace(/\s+/g, ' ');
+  const required = [
+    ['owner report and intake', ['owner reported', 'passed the Final Defence', 'final RSC list']],
+    ['release identity', ['2e51b16bef829c6f05337e7191dcd50c30eea4d7', 'dpl_6kgZMamNNnXzitLG5WiWVGHazYUW', 'https://campusphere-cspc.vercel.app']],
+    ['runtime fingerprint', ['217 files / 8,670,657 bytes', 'b4424c3c34c4ac7d70accaa419ed816e0f1d23c806cca4e6aaab53d97bfe783e', 'v14', 'v61', '21 shell assets']],
+    ['ICTU evidence boundary', ['5affcc4', '880 focused laptop checks', 'campusphere.cspc.edu.ph', 'ICTU server acceptance and institutional handover remain unverified']],
+    ['department default and scope', ['assigned department is the default selection', 'shared across departments']],
+    ['dated recovery', ['dpl_HJ1GkoGUBiNK5V1yxdaUuuX3hfZ1', 'Rollback readiness verified; live rollback not rehearsed']],
+  ];
+  const problems = required.filter(([, phrases]) => phrases.some(phrase => !text.includes(phrase))).map(([label]) => label);
+  const unsupported = [
+    /(?:latest|current) (?:verified )?(?:runtime|Production) source (?:is )?(?:02e1431|59aaf6b)\b/i,
+    /final RSC (?:system )?(?:changes|requirements) (?:are |were |have been )?(?:implemented|completed|approved)\b/i,
+    /(?:ICTU server acceptance|institutional handover) (?:was |is |has been )?(?:complete|completed|verified|passed)\b/i,
+    /Department Administrators? (?:can only|may only) (?:post|publish|edit) (?:in|to|within) (?:their|the) assigned department/i,
+    /(?:future|new) sessions? (?:may|can|are authorized to) (?:commit|push|deploy|promote|apply migrations)/i,
+  ];
+  if (unsupported.some(pattern => pattern.test(text))) problems.push('unsupported current claim');
+  return problems;
+}
+
+function postDefencePromptBodies(value) {
+  const text = postDefenceCurrentText(value);
+  const sections = text.split(/^## /m).slice(1);
+  const byHeading = new Map();
+  const fence = '```';
+  for (const section of sections) {
+    const newline = section.indexOf('\n');
+    const heading = (newline === -1 ? section : section.slice(0, newline)).trim();
+    const body = (newline === -1 ? '' : section.slice(newline + 1)).trim();
+    if (!POST_DEFENCE_PROMPT_ROLES.some(role => role.heading === heading)) continue;
+    if (byHeading.has(heading) || !body.startsWith(fence + 'text\n') || !body.endsWith('\n' + fence)) return null;
+    const prompt = body.slice((fence + 'text\n').length, -(fence.length + 1)).trim();
+    if (!prompt || prompt.includes(fence)) return null;
+    byHeading.set(heading, prompt);
+  }
+  return byHeading.size === POST_DEFENCE_PROMPT_ROLES.length &&
+    (text.match(/^```/gm) || []).length === 8 ? byHeading : null;
+}
+
+function postDefencePromptProblems(value, setup) {
+  const text = String(value ?? '');
+  const problems = postDefenceEvidenceProblems(text);
+  const required = [
+    'Read in order:', POST_DEFENCE_AUTHORITY, POST_DEFENCE_HANDOFF, setup.entry, setup.guide,
+    POST_DEFENCE_ADMIN, POST_DEFENCE_ICTU, 'deploy/README-ICTU.md',
+    'git ls-remote origin refs/heads/main', 'Initial grounding is read-only',
+    'tools, MCPs and skills', 'Read applicable skill instructions', 'Availability grants no service access',
+    'docker-compose.testing.yml', 'shared Supabase', 'existing verified isolated fixtures',
+    'Guests receive no News section', 'four separate entry/exit instruction lists',
+    'deliver a short grounding report', 'wait for the owner’s final RSC list',
+  ];
+  if (required.some(part => !text.toLowerCase().includes(part.toLowerCase()))) problems.push('incomplete prompt context');
+  if (!text.startsWith('You are ' + setup.role + ', starting a fresh CampuSphere session')) problems.push('wrong agent');
+  if (setup.portable && (/[A-Z]:[\\/]Users[\\/]|[A-Z]:[\\/]campusphere-secrets/i.test(text) ||
+      !text.includes('unavailable evidence'))) problems.push('portable evidence boundary');
+  if (!setup.portable && !text.includes('Owner-machine checkout:')) problems.push('owner checkout missing');
+  return problems;
+}
+
+function runDocsCurrentGate(options = {}) {
+  const failures = runNovember7HistoricalDocsGate(options);
+  const rec = makeRecorder('docs-current-post-defence');
+  const { ok } = rec;
+  const root = path.join(__dirname, '..');
+  const read = rel => fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8') : '';
+  const archivedDocs = new Set([...NOV7_ENTRY_PATHS, NOV7_HANDOFF, POST_DEFENCE_ADMIN, POST_DEFENCE_ICTU]);
+  for (const rel of archivedDocs) {
+    const source = read(rel);
+    const [current, history, duplicate] = postDefenceArchiveParts(source);
+    ok('one current entry and preserved archive: ' + rel,
+      Boolean(current && history && duplicate === undefined) &&
+      /November 27|2026-11-27/.test(current) && current.includes('final RSC') &&
+      !current.includes('<!-- NOVEMBER 7 AUTHORITY START -->'));
+  }
+  for (const rel of [POST_DEFENCE_AUTHORITY, POST_DEFENCE_HANDOFF]) {
+    const current = postDefenceCurrentText(read(rel));
+    const issues = postDefenceEvidenceProblems(current);
+    ok('current evidence and next task: ' + rel, issues.length === 0 &&
+      current.includes('Last updated: 2026-11-27 (Asia/Manila)') &&
+      current.includes('wait for the owner’s final RSC list'));
+    issues.forEach(issue => console.error('    - ' + rel + ': ' + issue));
+  }
+  const promptSource = read(POST_DEFENCE_PROMPTS);
+  const prompts = postDefencePromptBodies(promptSource);
+  ok('exactly four active post-defence prompts', prompts !== null);
+  for (const setup of POST_DEFENCE_PROMPT_ROLES) {
+    const issues = postDefencePromptProblems(prompts?.get(setup.heading), setup);
+    ok('current grounding prompt: ' + setup.heading, issues.length === 0);
+    issues.forEach(issue => console.error('    - ' + setup.heading + ': ' + issue));
+  }
+
+  // This fixture is independent of the live documents.
+  const fixture = 'The owner reported they passed the Final Defence. Wait for the final RSC list. ' +
+    'The release from 2e51b16bef829c6f05337e7191dcd50c30eea4d7 served https://campusphere-cspc.vercel.app ' +
+    'as dpl_6kgZMamNNnXzitLG5WiWVGHazYUW. 217 files / 8,670,657 bytes, ' +
+    'b4424c3c34c4ac7d70accaa419ed816e0f1d23c806cca4e6aaab53d97bfe783e. v14, v61, 21 shell assets. ' +
+    'The 5affcc4 checker has 880 focused laptop checks. Target is campusphere.cspc.edu.ph. ' +
+    'ICTU server acceptance and institutional handover remain unverified. ' +
+    'The assigned department is the default selection. Editing is shared across departments. ' +
+    'Recovery target dpl_HJ1GkoGUBiNK5V1yxdaUuuX3hfZ1. Rollback readiness verified; live rollback not rehearsed.';
+  ok('independent post-defence evidence fixture accepted', postDefenceEvidenceProblems(fixture).length === 0);
+  const badClaims = [
+    ['obsolete source', 'The latest verified runtime source is 02e1431.'],
+    ['invented RSC completion', 'Final RSC changes were implemented.'],
+    ['invented ICTU handover', 'Institutional handover was completed.'],
+    ['false department restriction', 'Department Administrators can only publish within their assigned department.'],
+    ['inherited promotion', 'New sessions may promote Production.'],
+  ];
+  for (const [label, claim] of badClaims) {
+    ok('reject independent ' + label, postDefenceEvidenceProblems(fixture + ' ' + claim).length > 0);
+    for (const setup of POST_DEFENCE_PROMPT_ROLES) {
+      const body = prompts?.get(setup.heading) || '';
+      ok(setup.heading + ' rejects ' + label, Boolean(body) &&
+        postDefencePromptProblems(body + '\n' + claim, setup).length > 0);
+    }
+  }
+  const activePrompts = postDefenceCurrentText(promptSource);
+  ok('duplicate current prompt rejected', postDefencePromptBodies(activePrompts + '\n' +
+    '## Codex portable prompt\n\n```text\nDuplicate\n```') === null);
+  ok('missing prompt fence rejected', postDefencePromptBodies(activePrompts.replace('```text', '```')) === null);
+  ok('archived prompt cannot satisfy current requirement',
+    postDefencePromptBodies('no active blocks\n' + POST_DEFENCE_ARCHIVE_MARKER + '\n' + activePrompts) === null);
+  ok('duplicate archive rejected by current and historical readers',
+    postDefenceCurrentText(fixture + POST_DEFENCE_ARCHIVE_MARKER.repeat(2)) === '' &&
+    november7HistoryProjection(fixture + POST_DEFENCE_ARCHIVE_MARKER.repeat(2)) === '');
+  for (const setup of POST_DEFENCE_PROMPT_ROLES.filter(role => role.portable)) {
+    const body = prompts?.get(setup.heading) || '';
+    ok(setup.heading + ' rejects owner-only path', Boolean(body) &&
+      postDefencePromptProblems(body + '\nC:/Users/Owner/private', setup).includes('portable evidence boundary'));
+  }
+  const allFailures = failures.concat(rec.failures);
+  if (allFailures.length === 0) console.log('DOCS-CURRENT OK: November 27 post-defence handoff and preserved historical gates passed.');
+  return allFailures;
+}
+
 const NOV7_ARCHIVE_MARKER = '<!-- NOVEMBER 7 ARCHIVED SOURCE START -->';
 const NOV7_CURRENT_HEADING = '## Current Release Continuity (2026-11-07 Node 24 release closeout)';
 const NOV7_HANDOFF = 'docs/session-handoff-2026-11-07.md';
@@ -12005,7 +12171,7 @@ const NOV7_ENTRY_PATHS = Object.freeze([
 
 /** PURE: return only the preserved November 4 document, not the new prefix. */
 function november4HistoryProjection(value) {
-  const text = String(value == null ? '' : value).replace(/\r\n/g, '\n');
+  const text = november7HistoryProjection(value);
   const parts = text.split(NOV7_ARCHIVE_MARKER);
   if (parts.length === 1) return text;
   return parts.length === 2 ? parts[1].replace(/^\n/, '') : '';
@@ -12077,12 +12243,12 @@ function november7PromptBodies(value) {
   return (text.match(/^```/gm) || []).length === 8 ? result : null;
 }
 
-function runDocsCurrentGate(options = {}) {
+function runNovember7HistoricalDocsGate(options = {}) {
   const failures = runNovember4HistoricalDocsGate(options);
   const rec = makeRecorder('docs-current-nov7');
   const { ok } = rec;
   const root = path.join(__dirname, '..');
-  const read = rel => fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8').replace(/\r\n/g, '\n') : '';
+  const read = rel => fs.existsSync(path.join(root, rel)) ? november7HistoryProjection(fs.readFileSync(path.join(root, rel), 'utf8')) : '';
   const section = value => {
     const active = november7CurrentText(value), start = active.indexOf(NOV7_CURRENT_HEADING + '\n');
     if (start < 0) return '';
@@ -12176,7 +12342,7 @@ function runDocsCurrentGate(options = {}) {
   const nodeNote = november7CurrentText(read('docs/node24-runtime-pin-2026-11-04.md'));
   ok('Node 24 note records completed release and bounded publication lifecycle', nodeNote.includes('Completed Node 24 release') && nodeNote.includes('This is not a pending application release') && nodeNote.includes('documentation publication is separately authorized') && nodeNote.includes('89e1a8496a2bf5796d720b1a6a725058533c9489b4f94c44b3647e512da796b2'));
   const allFailures = failures.concat(rec.failures);
-  if (allFailures.length === 0) console.log('DOCS-CURRENT OK: November 7 release closeout and preserved historical gates passed.');
+  if (allFailures.length === 0) console.log('DOCS-HISTORY OK: November 7 release closeout and preserved historical gates passed.');
   return allFailures;
 }
 
