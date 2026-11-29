@@ -9916,9 +9916,9 @@ const EXPECTED_CURRENT_PACKAGE_INVENTORY = Object.freeze({
 /* Keep the live working-tree pin separate so future source drift is detected
    even when the current evidence row has not yet been synchronized. */
 const EXPECTED_LIVE_PACKAGE_INVENTORY = Object.freeze({
-  files: 213,
-  bytes: '8,755,240',
-  sha256: '55bd59fb311569ef55a137f1d6bcbe9e56844dc4cf607555af12f54740a49990',
+  files: 217,
+  bytes: '8,670,796',
+  sha256: '5d5f377c668ea97eebdcac54b3726755814be5ee09b8c807a5c1498d5546fe07',
 });
 
 /** PURE: compare a manifest with this gate's independent exact-byte pin. */

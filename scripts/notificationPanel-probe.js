@@ -194,7 +194,7 @@ function makeDocument(elements) {
     querySelectorAll(selector) {
       return selector === '[data-notification-trigger]' ? elements.filter((element) => element.isTrigger) : [];
     },
-    createElement() { return makeElement(''); },
+    createElement(tagName) { return Object.assign(makeElement(''), { tagName: tagName.toUpperCase() }); },
     addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); },
     removeEventListener(type, fn) {
       this.listeners[type] = (this.listeners[type] || []).filter((candidate) => candidate !== fn);
@@ -224,6 +224,9 @@ async function exerciseClient() {
   mobile.appendChild(mobileDot);
   const outside = makeElement('outside');
   const doc = makeDocument([...panelElements, desktop, mobile]);
+  const announcementList = doc.getElementById('notificationAnnouncementsList');
+  const eventList = doc.getElementById('notificationEventsList');
+  const cardLinksTo = (list, href) => list.firstChild?.tagName === 'A' && list.firstChild.getAttribute('href') === href;
   const storageValues = {};
   const storage = {
     getItem(key) { return Object.prototype.hasOwnProperty.call(storageValues, key) ? storageValues[key] : null; },
@@ -265,11 +268,38 @@ async function exerciseClient() {
 
     check('link', 'student announcement footer keeps its role-specific dashboard target',
       panelElements[12].getAttribute('href') === '/dashboard?section=news');
+    check('link', 'entire student announcement card is a link to News',
+      cardLinksTo(announcementList, '/dashboard?section=news') &&
+      announcementList.firstChild.childNodes.some((node) => node.textContent === 'Campus update'));
+    check('link', 'entire event card is a link to Events',
+      cardLinksTo(eventList, '/events') &&
+      eventList.firstChild.childNodes.some((node) => node.textContent === 'Orientation'));
+
+    const announcementLink = announcementList.firstChild;
+    const eventLink = eventList.firstChild;
+    payload.revision = 'updated-with-identical-visible-content';
+    await instance.refresh();
+    check('link', 'refresh keeps the same card nodes when content and destinations match',
+      announcementList.firstChild === announcementLink && eventList.firstChild === eventLink);
+
     payload.links.announcements = '/dashboard?section=announcements';
     await instance.refresh();
-    check('link', 'instructor announcement footer keeps its role-specific dashboard target',
-      panelElements[12].getAttribute('href') === '/dashboard?section=announcements');
+    check('link', 'instructor announcement card and footer link to Announcements',
+      cardLinksTo(announcementList, '/dashboard?section=announcements') &&
+      panelElements[12].getAttribute('href') === '/dashboard?section=announcements' &&
+      eventList.firstChild === eventLink);
+    payload.links.announcements = '/admin/news';
+    await instance.refresh();
+    check('link', 'administrator announcement card links to the News & Events Editor',
+      cardLinksTo(announcementList, '/admin/news'));
+    payload.links = { announcements: 'https://example.test/news', events: '//example.test/events' };
+    payload.announcements[0].title = '<strong>Plain text</strong>';
+    await instance.refresh();
+    check('link', 'invalid card destinations fall back to internal pages and updated text stays literal',
+      cardLinksTo(announcementList, '/dashboard?section=news') && cardLinksTo(eventList, '/events') &&
+      announcementList.firstChild.childNodes.some((node) => node.textContent === '<strong>Plain text</strong>'));
     payload.links.announcements = '/dashboard?section=news';
+    payload.links.events = '/events';
     await instance.refresh();
 
     const focusBefore = desktop.focused;
@@ -303,7 +333,8 @@ async function exerciseClient() {
     check('guest', 'events-only feed hides announcement content and removes its link without fallback',
       panelElements[8].hidden && panelElements[10].childNodes.length === 0 &&
       panelElements[12].hidden && panelElements[12].getAttribute('href') === null &&
-      panelElements[11].childNodes.length === 1 && panelElements[3].textContent === '1 upcoming event.');
+      eventList.childNodes.length === 1 && cardLinksTo(eventList, '/events') &&
+      panelElements[3].textContent === '1 upcoming event.');
     desktop.dispatchEvent({ type: 'click' });
     if (instance.state.inFlight) await instance.state.inFlight;
     doc.dispatch('keydown', { key: 'Escape', preventDefault() {} });

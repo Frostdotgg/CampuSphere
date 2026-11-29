@@ -73,15 +73,15 @@ const ROOT = path.join(__dirname, '..');
 const IGNORE_FILE = '.vercelignore';
 const VERCEL_JSON_FILE = 'vercel.json';
 
-/* Independent exact-byte authority for the November 16 admin-role badge/filter candidate.
-   Only the admin-users client and users view differ from baseline 5affcc4 at runtime.
+/* Independent exact-byte pin for the notification card navigation candidate.
+   Only the notification panel client differs from baseline 970f313 at runtime.
    Published fingerprints remain dated evidence in their release notes/receipts.
    Keep this pin local to the standalone probe so a coordinated documentation
    or quality-gate edit cannot silently bless changed deployable bytes. */
 const EXPECTED_PACKAGE_INVENTORY = Object.freeze({
   files: 217,
-  bytes: 8670657,
-  sha256: 'b4424c3c34c4ac7d70accaa419ed816e0f1d23c806cca4e6aaab53d97bfe783e',
+  bytes: 8670796,
+  sha256: '5d5f377c668ea97eebdcac54b3726755814be5ee09b8c807a5c1498d5546fe07',
 });
 
 /* M12.P1-R8 label correction.

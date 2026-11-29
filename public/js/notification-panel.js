@@ -182,52 +182,63 @@ function initNotificationPanel(doc, win) {
     element.appendChild(node);
   }
 
-  function renderAnnouncement(item) {
-    const article = doc.createElement('article');
-    article.className = 'dash-nav__notification-item';
-    addText(article, 'dash-nav__notification-item-category', item.category);
-    addText(article, 'dash-nav__notification-item-title', item.title);
-    addText(article, 'dash-nav__notification-item-copy', item.excerpt);
-    addText(article, 'dash-nav__notification-item-meta', formatDateLabel(item.publishedAt));
-    return article;
+  function renderAnnouncement(card, item) {
+    addText(card, 'dash-nav__notification-item-category', item.category);
+    addText(card, 'dash-nav__notification-item-title', item.title);
+    addText(card, 'dash-nav__notification-item-copy', item.excerpt);
+    addText(card, 'dash-nav__notification-item-meta', formatDateLabel(item.publishedAt));
   }
 
-  function renderEvent(item) {
-    const article = doc.createElement('article');
-    article.className = 'dash-nav__notification-item';
-    addText(article, 'dash-nav__notification-item-category', item.category);
-    addText(article, 'dash-nav__notification-item-title', item.title);
+  function renderEvent(card, item) {
+    addText(card, 'dash-nav__notification-item-category', item.category);
+    addText(card, 'dash-nav__notification-item-title', item.title);
     const details = [formatDateLabel(item.date), item.time, item.location].filter(Boolean).join(' · ');
-    addText(article, 'dash-nav__notification-item-meta', details);
-    addText(article, 'dash-nav__notification-item-copy', item.description);
-    return article;
+    addText(card, 'dash-nav__notification-item-meta', details);
+    addText(card, 'dash-nav__notification-item-copy', item.description);
+  }
+
+  function renderCards(list, items, href, renderItem) {
+    if (!list) return;
+    clearChildren(list);
+    if (!href) return;
+    for (const item of items) {
+      const card = doc.createElement('a');
+      card.className = 'dash-nav__notification-item';
+      card.setAttribute('href', href);
+      renderItem(card, item);
+      list.appendChild(card);
+    }
   }
 
   function renderFeed(feed) {
-    if (!feed) return;
-    clearChildren(announcementsList);
-    clearChildren(eventsList);
-    const announcementItems = feed.announcements.map(renderAnnouncement);
-    const eventItems = feed.events.map(renderEvent);
-    announcementItems.forEach((item) => announcementsList && announcementsList.appendChild(item));
-    eventItems.forEach((item) => eventsList && eventsList.appendChild(item));
-    setHidden(announcementsSection, announcementItems.length === 0);
-    setHidden(eventsSection, eventItems.length === 0);
+    const { announcements, events, links } = feed;
+    const previous = state.feed;
+    // Preserve card focus when opening the panel refreshes an unchanged list.
+    if (links.announcements !== previous?.links.announcements ||
+        JSON.stringify(announcements) !== JSON.stringify(previous?.announcements)) {
+      renderCards(announcementsList, announcements, links.announcements, renderAnnouncement);
+    }
+    if (links.events !== previous?.links.events ||
+        JSON.stringify(events) !== JSON.stringify(previous?.events)) {
+      renderCards(eventsList, events, links.events, renderEvent);
+    }
+    setHidden(announcementsSection, announcements.length === 0);
+    setHidden(eventsSection, events.length === 0);
     setHidden(content, !hasFeedItems(feed));
     setHidden(empty, hasFeedItems(feed));
-    const eventsOnly = feed.links.announcements === null;
+    const eventsOnly = links.announcements === null;
     setHidden(announcementsLink, eventsOnly);
     if (announcementsLink) {
       if (eventsOnly) announcementsLink.removeAttribute('href');
-      else announcementsLink.setAttribute('href', safeInternalHref(feed.links.announcements, DEFAULT_ANNOUNCEMENTS_HREF));
+      else announcementsLink.setAttribute('href', links.announcements);
     }
-    if (eventsLink) eventsLink.setAttribute('href', safeInternalHref(feed.links.events, DEFAULT_EVENTS_HREF));
+    if (eventsLink) eventsLink.setAttribute('href', links.events);
     const emptyMessage = eventsOnly ? 'No upcoming Campus-wide events.' : 'No announcements or upcoming events.';
     if (empty) empty.textContent = emptyMessage;
     if (status) {
       const parts = [];
-      if (announcementItems.length) parts.push(`${announcementItems.length} announcement${announcementItems.length === 1 ? '' : 's'}`);
-      if (eventItems.length) parts.push(`${eventItems.length} upcoming event${eventItems.length === 1 ? '' : 's'}`);
+      if (announcements.length) parts.push(`${announcements.length} announcement${announcements.length === 1 ? '' : 's'}`);
+      if (events.length) parts.push(`${events.length} upcoming event${events.length === 1 ? '' : 's'}`);
       status.textContent = parts.length ? `${parts.join(' and ')}.` : emptyMessage;
     }
     setHidden(errorBox, true);
@@ -272,7 +283,6 @@ function initNotificationPanel(doc, win) {
     setDotVisible(false);
     markCurrentRevisionSeen();
     syncTriggers();
-    if (state.feed) renderFeed(state.feed);
     if (heading && typeof heading.focus === 'function') heading.focus();
     loadFeed(true);
   }
@@ -308,8 +318,8 @@ function initNotificationPanel(doc, win) {
     if (showLoadingState) showLoading();
     state.inFlight = requestFeed()
       .then((feed) => {
-        state.feed = feed;
         renderFeed(feed);
+        state.feed = feed;
         if (state.isOpen) markCurrentRevisionSeen();
         syncTriggers();
         return feed;
