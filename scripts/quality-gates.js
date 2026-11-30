@@ -2327,6 +2327,9 @@ async function runSelfHostedVendorGate() {
     ok('views/dashboard.ejs fails closed to a truthful message without Leaflet',
       /typeof L === 'undefined'/.test(dashboard) &&
       /Live map engine is unavailable\./.test(dashboard));
+    const dashboardTileLayer = /L\.tileLayer\(\s*['"]https:\/\/tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png['"]\s*,\s*\{([\s\S]*?)\}\s*\)\.addTo\(map\)/.exec(dashboard);
+    ok('dashboard Leaflet uses the standard OSM tile host and sends an origin-only Referer',
+      Boolean(dashboardTileLayer && /referrerPolicy:\s*['"]origin['"]/.test(dashboardTileLayer[1])));
   }
 
   /* ---- 9. package manifests match the reviewed dependency baseline ---- */

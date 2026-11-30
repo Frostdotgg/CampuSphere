@@ -2232,10 +2232,13 @@
         const map = L.map(container).setView([13.40591, 123.37362], 17);
 
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 
-          attribution: '&copy; OpenStreetMap contributors'
+          attribution: '&copy; OpenStreetMap contributors',
+          // The site-wide policy is no-referrer. OSM requires a valid Referer,
+          // so send only this page's origin for the standard raster tiles.
+          referrerPolicy: 'origin'
 
 
         }).addTo(map);
