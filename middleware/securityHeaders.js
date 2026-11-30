@@ -23,7 +23,7 @@
    Remaining external origins — DATA, MEDIA and FONTS only, never executable:
    - fonts.googleapis.com + fonts.gstatic.com — Google Fonts (documented
      exception; the stylesheet is @imported by public/css/styles.css).
-   - *.tile.openstreetmap.org — approved OpenStreetMap raster tiles.
+   - tile.openstreetmap.org and its subdomains — approved OpenStreetMap raster tiles.
    - api.iconify.design — icon DATA fetched by the self-hosted Iconify
      component (connect-src only; its SCRIPT host is gone).
    - res.cloudinary.com — owner-controlled campus/panorama media delivery
@@ -107,7 +107,8 @@ const directives = {
   // self-hosted Pannellum and MapLibre stylesheets embed every control image as
   // a data: URI; `blob:` stays for canvas/panorama rendering. Leaflet's marker
   // and control images are now same-origin under /vendor/leaflet/images/.
-  imgSrc: ["'self'", 'data:', 'blob:', 'https://*.tile.openstreetmap.org', 'https://res.cloudinary.com', 'https://*.googleusercontent.com'],
+  // The wildcard does not match the exact raster tile host used by /map.
+  imgSrc: ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', 'https://res.cloudinary.com', 'https://*.googleusercontent.com'],
   mediaSrc: ["'self'", 'blob:', 'https://res.cloudinary.com'],
   // api.iconify.design: exact host the iconify-icon component fetches icon DATA
   // from at runtime. After R6 the component SCRIPT is same-origin, so this is a
