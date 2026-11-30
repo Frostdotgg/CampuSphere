@@ -63,6 +63,8 @@ const { findShortestPath } = require('../utils/pathfinding');
 const { validatePathGeometry, reversePathGeometry } = require('../utils/routeGeometry');
 const { GUIDED_VR_ROUTES } = require('../config/guidedVrRoutes');
 const { SELECTED_DEMO_FREEZE } = require('../config/selectedDemoFreeze');
+const localFixtureProfile = require('./qaLocalFixtureProfile');
+const VERIFIED_GUIDED_ROUTES = localFixtureProfile.localGuidedRoutes(GUIDED_VR_ROUTES);
 
 // Authoritative Guard House / Main Gate coordinate (owner-approved).
 const GATE_LAT = 13.40575220764974;
@@ -178,9 +180,18 @@ const canonical = (value) => String(value == null ? '' : value)
    backend-specific freeze and the 25 configured natural destinations. */
 function verifyExpandedTopology(scope, nodes, edges, buildings) {
   const frozen = SELECTED_DEMO_FREEZE.backends[scope];
-  const expected = frozen && frozen.counts;
-  check(scope, 'backend-specific freeze exists', !!expected);
-  if (!expected) return;
+  const expected = localFixtureProfile.isSourceSeedProfile()
+    ? localFixtureProfile.SOURCE_SEED_COUNTS
+    : frozen && frozen.counts;
+  const expectedRoster = localFixtureProfile.isSourceSeedProfile()
+    ? [...localFixtureProfile.SOURCE_SEED_BUILDINGS].sort()
+    : frozen && frozen.roster;
+  check(scope, localFixtureProfile.isSourceSeedProfile()
+    ? 'independent local source-seed profile is selected'
+    : 'backend-specific freeze exists', !!expected && !!expectedRoster);
+  if (!expected || !expectedRoster) return;
+
+  check(scope, 'source Guided-VR configuration retains all 25 active destinations', GUIDED_VR_ROUTES.length === 25);
 
   check(scope, `route graph has ${expected.route_nodes} nodes (found ${nodes.length})`,
     nodes.length === expected.route_nodes);
@@ -195,9 +206,11 @@ function verifyExpandedTopology(scope, nodes, edges, buildings) {
     nodeKeys.every(Boolean) && new Set(nodeKeys).size === nodes.length);
   check(scope, 'every building has one unique non-blank canonical name',
     buildingNames.every(Boolean) && new Set(buildingNames).size === buildings.length);
-  check(scope, 'complete current building roster matches the refreshed freeze',
+  check(scope, localFixtureProfile.isSourceSeedProfile()
+    ? 'complete local building roster matches the pinned source seed'
+    : 'complete current building roster matches the refreshed freeze',
     JSON.stringify(buildings.map((b) => String(b.name)).sort()) ===
-      JSON.stringify([...frozen.roster].sort()));
+      JSON.stringify([...expectedRoster].sort()));
 
   const nodeByKey = new Map(nodes.map((n) => [n.node_key, n]));
   const nodeById = new Map(nodes.map((n) => [Number(n.id), n]));
@@ -273,7 +286,7 @@ function verifyExpandedTopology(scope, nodes, edges, buildings) {
 
   let exactCatalogMappings = 0;
   let reachable = 0;
-  for (const policy of GUIDED_VR_ROUTES) {
+  for (const policy of VERIFIED_GUIDED_ROUTES) {
     const matchedBuildings = buildingsByCanonical.get(canonical(policy.destination_name)) || [];
     const matchedNodes = nodes.filter((n) => n.node_key === policy.destination_node_key);
     if (matchedBuildings.length === 1 && matchedNodes.length === 1 &&
@@ -287,16 +300,16 @@ function verifyExpandedTopology(scope, nodes, edges, buildings) {
         route.nodes[0].key === 'main-gate' &&
         route.nodes[route.nodes.length - 1].key === policy.destination_node_key) reachable++;
   }
-  check(scope, 'all 25 Guided-VR destinations map to exactly one natural building node',
-    GUIDED_VR_ROUTES.length === 25 && exactCatalogMappings === GUIDED_VR_ROUTES.length);
-  check(scope, 'all 25 Guided-VR destinations are reachable from main-gate',
-    reachable === GUIDED_VR_ROUTES.length);
+  check(scope, `all ${VERIFIED_GUIDED_ROUTES.length} profile Guided-VR destinations map to one natural building node`,
+    exactCatalogMappings === VERIFIED_GUIDED_ROUTES.length);
+  check(scope, `all ${VERIFIED_GUIDED_ROUTES.length} profile Guided-VR destinations are reachable from main-gate`,
+    reachable === VERIFIED_GUIDED_ROUTES.length);
 }
 
 function expandedCatalogParity(mysql, supabase) {
   const summarize = (state) => {
     const buildingById = new Map(state.buildings.map((b) => [Number(b.id), canonical(b.name)]));
-    return GUIDED_VR_ROUTES.map((policy) => {
+    return VERIFIED_GUIDED_ROUTES.map((policy) => {
       const matches = state.nodes.filter((n) => n.node_key === policy.destination_node_key);
       return [policy.destination_node_key, matches.length,
         matches.length === 1 ? buildingById.get(Number(matches[0].building_id)) : null];
@@ -658,15 +671,7 @@ function historicalSelectedCasParity(mysql, supabase) {
     say('\nstatic migration checks (this probe applies NO SQL):');
     const dir = path.join(__dirname, '..', 'database', 'supabase');
     const sqlFiles = fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
-    const ownerSqlFiles = sqlFiles.filter((f) => ![
-      '0021_minimal_instructor_oauth_registration.sql',
-      '0022_user_presence.sql',
-      '0023_directional_route_edge_geometry.sql',
-      '0024_vr_hotspot_guest_visibility.sql',
-      '0025_event_audience.sql',
-      '0026_admin_instructor_profile_integrity.sql',
-      '0027_route_edge_geometry_metrics.sql'
-    ].includes(f));
+    const ownerSqlFiles = sqlFiles.filter((f) => Number((f.match(/^(\d{4})/) || [])[1]) <= 20);
     const m17Path = path.join(dir, '0017_route_topology_guard_house.sql');
     const m17Exists = fs.existsSync(m17Path);
     check('static', '0017_route_topology_guard_house.sql exists', m17Exists);

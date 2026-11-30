@@ -55,6 +55,8 @@ const { getRegressionCredentials } = require('./regressionCredentials');
 // interface so `npm test` leaves no persisted regression session behind.
 const { createProbeSessionTracker } = require('./probeSessionLifecycle');
 const { GUIDED_VR_ROUTES } = require('../config/guidedVrRoutes');
+const localFixtureProfile = require('./qaLocalFixtureProfile');
+const VERIFIED_GUIDED_ROUTES = localFixtureProfile.localGuidedRoutes(GUIDED_VR_ROUTES);
 const SEGMENT_KEYS = ['from', 'to', 'distance_meters', 'walk_time_seconds', 'path_label'];
 const canonical = (value) => String(value == null ? '' : value)
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -329,12 +331,12 @@ async function runMode(mode, base) {
     list.push(building);
     byName.set(key, list);
   }
-  const destinations = GUIDED_VR_ROUTES.map((policy) => {
+  const destinations = VERIFIED_GUIDED_ROUTES.map((policy) => {
     const matches = byName.get(canonical(policy.destination_name)) || [];
     return matches.length === 1 ? matches[0] : null;
   });
-  check(mode, `all ${GUIDED_VR_ROUTES.length} configured destination buildings are listed exactly once`,
-    GUIDED_VR_ROUTES.length === 25 && destinations.every(Boolean));
+  check(mode, `all ${VERIFIED_GUIDED_ROUTES.length} profile destination buildings are listed exactly once`,
+    destinations.length === VERIFIED_GUIDED_ROUTES.length && destinations.every(Boolean));
 
   // Every active catalog destination: additive geometry + unchanged legacy contract.
   let okCount = 0;
@@ -373,13 +375,15 @@ async function runMode(mode, base) {
       // Keep a complete Main Gate -> building pair when available so the
       // reverse assertion can exercise the strict exit policy rather than
       // accidentally treating an intermediate waypoint as a building exit.
-      if (!directPair && nodes.length === 2) {
-        directPair = { start: nodes[0].key, end: nodes[1].key, building: b };
+      if (!directPair && (nodes.length === 2 || localFixtureProfile.isSourceSeedProfile())) {
+        directPair = localFixtureProfile.isSourceSeedProfile()
+          ? { start: 'main-gate', end: VERIFIED_GUIDED_ROUTES[0].destination_node_key, building: b }
+          : { start: nodes[0].key, end: nodes[1].key, building: b };
       }
     }
   }
-  check(mode, `${GUIDED_VR_ROUTES.length}/${GUIDED_VR_ROUTES.length} active destinations return ordered numeric route.geometry with intact legacy contract (ok ${okCount}/${GUIDED_VR_ROUTES.length}, total points ${geometryPointTotal})`,
-    okCount === GUIDED_VR_ROUTES.length);
+  check(mode, `${VERIFIED_GUIDED_ROUTES.length}/${VERIFIED_GUIDED_ROUTES.length} profile destinations return ordered numeric route.geometry with intact legacy contract (ok ${okCount}/${VERIFIED_GUIDED_ROUTES.length}, total points ${geometryPointTotal})`,
+    okCount === VERIFIED_GUIDED_ROUTES.length);
 
   // Reverse traversal: use the first direct segment from an accepted route so
   // no equal-cost whole-route tie can test Dijkstra selection. The reverse row

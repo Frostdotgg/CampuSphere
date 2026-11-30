@@ -61,10 +61,12 @@ const { getRegressionCredentials } = require('./regressionCredentials');
 const { createProbeSessionTracker } = require('./probeSessionLifecycle');
 const { GUIDED_VR_ROUTES } = require('../config/guidedVrRoutes');
 const { SELECTED_DEMO_FREEZE } = require('../config/selectedDemoFreeze');
+const localFixtureProfile = require('./qaLocalFixtureProfile');
+const VERIFIED_GUIDED_ROUTES = localFixtureProfile.localGuidedRoutes(GUIDED_VR_ROUTES);
 
 const REASONS = ['not_mapped', 'unreachable', 'invalid_geometry', 'ambiguous_name', 'route_data_unavailable'];
 const EXIT_REASONS = REASONS.concat('exit_not_drawn', 'same_as_entry');
-const ANCHOR_POLICY = GUIDED_VR_ROUTES[0];
+const ANCHOR_POLICY = VERIFIED_GUIDED_ROUTES[0] || GUIDED_VR_ROUTES[0];
 
 const failures = [];
 function check(scope, label, ok) {
@@ -338,7 +340,9 @@ async function runMode(scope, base, authSource) {
   const STUDENT_PASS = creds.student.password;
   const bodies = [];
   const createdIds = [];
-  const expectedBuildings = SELECTED_DEMO_FREEZE.backends[authSource].counts.buildings;
+  const expectedBuildings = localFixtureProfile.isSourceSeedProfile()
+    ? localFixtureProfile.SOURCE_SEED_COUNTS.buildings
+    : SELECTED_DEMO_FREEZE.backends[authSource].counts.buildings;
   let adminJar = null;
   let adminCsrf = '';
 
@@ -401,14 +405,14 @@ async function runMode(scope, base, authSource) {
     /* ---- clean-state dataset ---- */
     let r = await jfetch('/api/buildings', { headers: SH });
     const pub = (r.json && r.json.buildings) || [];
-    const activeCanons = new Set(GUIDED_VR_ROUTES.map((policy) => norm(policy.destination_name)));
+    const activeCanons = new Set(VERIFIED_GUIDED_ROUTES.map((policy) => norm(policy.destination_name)));
     const activeRows = pub.filter((building) => activeCanons.has(norm(building.name)));
     check(scope, `/api/buildings -> complete ${expectedBuildings}-building source catalog (found ${pub.length})`,
       r.status === 200 && pub.length === expectedBuildings);
     check(scope, 'every building carries the additive route contract (typed)',
       pub.length > 0 && pub.every(contractOk));
-    check(scope, 'all 25 configured Guided-VR destination buildings are available',
-      activeRows.length === GUIDED_VR_ROUTES.length && activeRows.every((b) => b.route_available === true));
+    check(scope, `all ${VERIFIED_GUIDED_ROUTES.length} profile Guided-VR destinations are available`,
+      activeRows.length === VERIFIED_GUIDED_ROUTES.length && activeRows.every((b) => b.route_available === true));
     check(scope, 'no building reports ambiguous_name in the clean state',
       pub.every((b) => b.route_unavailable_reason !== 'ambiguous_name'));
 
@@ -540,8 +544,8 @@ async function runMode(scope, base, authSource) {
     check(scope, 'staged building is marked unavailable (not_mapped)',
       !!pubStaged && pubStaged.route_available === false && pubStaged.route_unavailable_reason === 'not_mapped');
     const activeWith = pubWith.filter((building) => activeCanons.has(norm(building.name)));
-    check(scope, `the ${GUIDED_VR_ROUTES.length} configured destinations remain usable alongside it`,
-      activeWith.length === GUIDED_VR_ROUTES.length && activeWith.every((b) => b.route_available === true));
+    check(scope, `the ${VERIFIED_GUIDED_ROUTES.length} profile destinations remain usable alongside it`,
+      activeWith.length === VERIFIED_GUIDED_ROUTES.length && activeWith.every((b) => b.route_available === true));
 
     // Probe the ROUTE-source id when one exists (that is the id pathfind actually
     // consumes); otherwise the building id. Either way it must be refused.

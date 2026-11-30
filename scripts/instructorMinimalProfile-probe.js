@@ -51,6 +51,8 @@ const migrationPath = path.join(ROOT, 'database', 'supabase', '0021_minimal_inst
 const migration = fs.existsSync(migrationPath) ? fs.readFileSync(migrationPath, 'utf8') : '';
 const adminMigrationPath = path.join(ROOT, 'database', 'supabase', '0026_admin_instructor_profile_integrity.sql');
 const adminMigration = fs.existsSync(adminMigrationPath) ? fs.readFileSync(adminMigrationPath, 'utf8') : '';
+const adminDepartmentMigrationPath = path.join(ROOT, 'database', 'supabase', '0029_department_news_admin.sql');
+const adminDepartmentMigration = fs.existsSync(adminDepartmentMigrationPath) ? fs.readFileSync(adminDepartmentMigrationPath, 'utf8') : '';
 
 console.log('\n[instructor identity] OAuth creation contract');
 
@@ -127,6 +129,11 @@ const adminUpdateFunction = section(
   'CREATE OR REPLACE FUNCTION public.app_update_admin_managed_user(',
   '-- Reassert the server-only execution boundary'
 );
+const adminUpdateV2Function = section(
+  adminDepartmentMigration,
+  'CREATE OR REPLACE FUNCTION public.app_update_admin_managed_user_v2(',
+  '\n$$;'
+);
 check('admin migration', '0026 source exists and keeps the admin-create signature',
   /PREPARED FOR OWNER REVIEW; NOT APPLIED BY CODEX/i.test(adminMigration) &&
   adminCreateFunction.includes('p_username') &&
@@ -138,10 +145,18 @@ check('admin migration', 'admin role updates atomically ensure an instructor pro
   adminUpdateFunction.includes('app_update_admin_managed_user') &&
   adminUpdateFunction.includes("RAISE EXCEPTION 'USER_NOT_FOUND'") &&
   adminUpdateFunction.includes('ON CONFLICT (user_id) DO NOTHING'));
+check('admin migration', '0029 versioned admin updates preserve instructor profile integrity',
+  adminUpdateV2Function.includes('app_update_admin_managed_user_v2') &&
+  adminUpdateV2Function.includes("RAISE EXCEPTION 'USER_NOT_FOUND'") &&
+  adminUpdateV2Function.includes('ON CONFLICT (user_id) DO NOTHING'));
 check('admin migration', '0026 keeps admin RPCs server-only',
   adminMigration.includes('REVOKE EXECUTE ON FUNCTION public.app_update_admin_managed_user') &&
   adminMigration.includes('GRANT EXECUTE ON FUNCTION public.app_update_admin_managed_user') &&
   adminMigration.includes('TO service_role'));
+check('admin migration', '0029 keeps the versioned admin update RPC server-only',
+  adminDepartmentMigration.includes('REVOKE ALL ON FUNCTION public.app_update_admin_managed_user_v2') &&
+  adminDepartmentMigration.includes('GRANT EXECUTE ON FUNCTION public.app_update_admin_managed_user_v2') &&
+  adminDepartmentMigration.includes('TO service_role'));
 check('admin controller', 'MySQL admin creation is transactional and ensures instructor profile',
   adminUsersController.includes('async function ensureMysqlInstructorProfile') &&
   adminUsersController.includes('await conn.beginTransaction()') &&
@@ -149,7 +164,7 @@ check('admin controller', 'MySQL admin creation is transactional and ensures ins
 check('admin controller', 'MySQL admin updates are transactional and cover role promotion',
   /exports\.updateUser = async[\s\S]*?await conn\.beginTransaction\(\)[\s\S]*?ensureMysqlInstructorProfile\(conn, userId\)/.test(adminUsersController));
 check('repository', 'Supabase admin updates use the atomic profile-aware RPC',
-  repository.includes("sb.rpc('app_update_admin_managed_user', params)") &&
+  repository.includes("sb.rpc('app_update_admin_managed_user_v2', params)") &&
   repository.includes('p_password_hash: null'));
 
 console.log('\n[instructor identity] UI and browser projection');
@@ -198,7 +213,7 @@ check('dashboard controller', 'instructor view model exposes identity, picture, 
 check('dashboard view', 'instructor overview keeps a compact account-status summary',
   instructorOverview.includes('instructor-status-summary') &&
   instructorOverview.includes('instructorProfile.status') &&
-  !/(?:Employee ID|Department|Position|employeeId|department|position)/i.test(instructorOverview));
+  !/(?:\b(?:Employee ID|Department|Position)\s*<|employeeId|instructorProfile\.(?:department|position))/i.test(instructorOverview));
 check('dashboard view', 'instructor profile keeps full name, email, picture, and status only',
   instructorProfile.includes('instructorProfile.profileImage') &&
   instructorProfile.includes('>Full Name<') &&
@@ -211,7 +226,7 @@ check('navbar', 'browser session projection excludes instructor legacy metadata'
 check('privacy', 'privacy notice explains preserved legacy values are hidden',
   /Legacy employee ID, position, and department values may remain stored[\s\S]*no longer collected or shown/i.test(privacy));
 check('delivery', 'service-worker cache advances for the changed profile surfaces',
-/CACHE_VERSION\s*=\s*'v52'/.test(serviceWorker));
+/CACHE_VERSION\s*=\s*'v61'/.test(serviceWorker));
 
 // Negative UI fixtures catch accidental reintroduction of one of the removed
 // labels or controls even when the surrounding template remains unchanged.

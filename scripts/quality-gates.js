@@ -1359,9 +1359,6 @@ const OFFLINE_TOUCH_TARGET_SELECTORS = [
   '.offline-page #offlineSidebarClose',
   '.offline-page #offlineSearchClear',
   '.offline-page [data-offline-filter]',
-  '.offline-page #offlineRoutePlannerToggle',
-  '.offline-page #offlineRouteDestClear',
-  '.offline-page #offlineRouteFind',
   '.offline-page #offlineRecenterMap',
   '.offline-page #offlineClearMapRoute',
   '.offline-page #offlineDetailsClose',
@@ -1585,13 +1582,10 @@ function offlineInteractionLifecycleProblems(source, shell) {
   if (!/rememberRouteSummaryInvoker\(\);[\s\S]*destinationKey = key/.test(setDestinationBody)) {
     problems.push('Set as Destination does not capture before closing details');
   }
-  if (!/findRoute\.addEventListener\('click'[\s\S]*rememberRouteSummaryInvoker\(\);[\s\S]*showRoute\(destinationKey\)/.test(source)) {
-    problems.push('Find Route does not capture its invoker');
-  }
   if (!/var invoker = lastInvoker;[\s\S]*lastInvoker = null;[\s\S]*selectFocusReturnTarget\(invoker, \[[\s\S]*buildingListButtonForKey\(selectedKey\)[\s\S]*offlineBuildingSearch[\s\S]*offlineMobileListToggle[\s\S]*offlineRecenterMap/.test(detailsCloseBody)) {
     problems.push('details close does not restore by the required visible fallback order');
   }
-  if (!/var wasOpen =[\s\S]*routeSummaryInvoker = null;[\s\S]*selectFocusReturnTarget\(invoker, \[[\s\S]*offlineRouteFind[\s\S]*buildingListButtonForKey\((?:destinationKey|returnKey)\)[\s\S]*offlineBuildingSearch[\s\S]*offlineMobileListToggle/.test(closeBody)) {
+  if (!/var wasOpen =[\s\S]*routeSummaryInvoker = null;[\s\S]*selectFocusReturnTarget\(invoker, \[[\s\S]*offlineClearMapRoute[\s\S]*buildingListButtonForKey\(returnKey\)[\s\S]*offlineBuildingSearch[\s\S]*offlineMobileListToggle/.test(closeBody)) {
     problems.push('close does not restore by the required fallback order');
   }
   if (/setData\(|drawFallbackRoute\(/.test(closeBody)) problems.push('close clears the rendered route');
@@ -1611,7 +1605,7 @@ function offlineInteractionLifecycleProblems(source, shell) {
   if (!/if \(shouldOpen\)[\s\S]*removeAttribute\('inert'\)[\s\S]*setAttribute\('aria-hidden', 'false'\)[\s\S]*focusMobileSidebarSearch\(\)/.test(mobileSidebarBody)) {
     problems.push('opening the mobile sheet does not expose and focus it');
   }
-  if (!/selectFocusReturnTarget\(toggle, \[[\s\S]*offlineRecenterMap[\s\S]*offlineThemeToggle[\s\S]*offlineNavToggle[\s\S]*focusTarget\.focus\(\)[\s\S]*setAttribute\('inert', ''\)[\s\S]*setAttribute\('aria-hidden', 'true'\)/.test(mobileSidebarBody)) {
+  if (!/selectFocusReturnTarget\(toggle, \[[\s\S]*offlineRecenterMap[\s\S]*offlineThemeToggle[\s\S]*offlineNavToggle[\s\S]*focusTarget\.focus\(\s*(?:\{\s*preventScroll:\s*true\s*\}\s*)?\)[\s\S]*setAttribute\('inert', ''\)[\s\S]*setAttribute\('aria-hidden', 'true'\)/.test(mobileSidebarBody)) {
     problems.push('closing the mobile sheet does not restore focus before isolation');
   }
   if (!/matchMedia\(MOBILE_MAP_MEDIA\)[\s\S]*syncMobileSidebarViewport\(mobileSidebarMedia\)[\s\S]*(?:addEventListener\('change'|addListener\()/.test(source) ||
@@ -1646,7 +1640,7 @@ function offlineInteractionMutationsAreRejected(source, shell) {
     { source: source.replace('window.localStorage.getItem(THEME_STORAGE_KEY)', "window.localStorage.getItem('wrong-key')"), shell },
     { source: source.replace('window.localStorage.setItem(THEME_STORAGE_KEY, value)', "window.localStorage.setItem('wrong-key', value)"), shell },
     { source: source.replace("    sidebar.setAttribute('inert', '');", ''), shell },
-    { source: source.replace('      focusTarget.focus();', ''), shell },
+    { source: source.replace('      focusTarget.focus({ preventScroll: true });', ''), shell },
     { source: source.replace("      byId('offlineRecenterMap'),", ''), shell },
     { source: source.replace('      if (options.focus !== false) focusMobileSidebarSearch();', ''), shell },
     {
@@ -1656,7 +1650,10 @@ function offlineInteractionMutationsAreRejected(source, shell) {
       shell
     },
     { source, shell: shell.replace(' aria-hidden="true" inert', '') },
-    { source, shell: shell.replace(' aria-pressed="false"', '') }
+    { source, shell: shell.replace(
+      'id="offlineThemeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"',
+      'id="offlineThemeToggle" type="button" aria-label="Switch to dark mode"'
+    ) }
   ];
   return cases.every((fixture) =>
     (fixture.source !== source || fixture.shell !== shell) &&
@@ -1769,8 +1766,8 @@ function runPwaPrivacyGate() {
     ok('sw.js leaves EVERY cross-origin host to the network (no jsdelivr, CDN, or tile interception)',
       crossOriginBranch !== '' && !/respondWith/.test(crossOriginBranch) && /return;/.test(crossOriginBranch));
     const ver = (sw.match(/CACHE_VERSION\s*=\s*'v(\d+)'/) || [])[1];
-    ok('sw.js is v52 and the offline origin marker, generic route-start cue, direction-specific route colors, entry/exit routes, marker scale, dialogs, sheet, and fallback markers preserve state, isolate hidden focus, persist theme, and enforce exact touch targets',
-      Number(ver) === 52 &&
+    ok('sw.js is v61 and the offline origin marker, generic route-start cue, direction-specific route colors, entry/exit routes, marker scale, dialogs, sheet, and fallback markers preserve state, isolate hidden focus, persist theme, and enforce exact touch targets',
+      Number(ver) === 61 &&
        /var OFFLINE_ORIGIN_MARKER_LABEL = 'Guard House';/.test(offlineManager) &&
        /originEl\.setAttribute\('aria-label', 'Start: ' \+ \(routeMode === 'walking' \? 'Walking Guard House' : OFFLINE_ORIGIN_MARKER_LABEL \+ ' \/ Main Gate'\)\);/.test(offlineManager) &&
        /createOfflineMapLabel\('Start', 'map-start-label'\)/.test(offlineManager) &&
@@ -2527,9 +2524,14 @@ async function runSelfHostedVendorGate() {
 
     // (e) a reverted CSP contraction is rejected
     {
-      const good = "default-src 'self';script-src 'self' 'nonce-x';style-src-elem 'self' 'nonce-x' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: blob: https://*.tile.openstreetmap.org https://res.cloudinary.com;media-src 'self' blob: https://res.cloudinary.com;connect-src 'self' https://*.tile.openstreetmap.org https://api.iconify.design https://res.cloudinary.com;worker-src 'self' blob:;object-src 'none';frame-ancestors 'none'";
+      const good = "default-src 'self';script-src 'self' 'nonce-x';style-src-elem 'self' 'nonce-x' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://res.cloudinary.com;media-src 'self' blob: https://res.cloudinary.com;connect-src 'self' https://*.tile.openstreetmap.org https://api.iconify.design https://res.cloudinary.com;worker-src 'self' blob:;object-src 'none';frame-ancestors 'none'";
       ok('fixture: the reference contracted CSP is accepted',
         R6.evaluateCspContract(R6.parseCsp(good)).ok === true);
+      const leafletTileOrigin = ' https://tile.openstreetmap.org';
+      ok('fixture: an OSM subdomain wildcard alone does not permit the Leaflet tile host',
+        R6.evaluateCspContract(R6.parseCsp(good.replace(leafletTileOrigin, ''))).ok === false);
+      ok('fixture: the Leaflet tile host is only allowed for images',
+        R6.evaluateCspContract(R6.parseCsp(good.replace("connect-src 'self'", "connect-src 'self'" + leafletTileOrigin))).ok === false);
       for (const origin of R6.REMOVED_EXECUTABLE_ORIGINS) {
         const reverted = good.replace("script-src 'self' 'nonce-x'", `script-src 'self' 'nonce-x' ${origin}`);
         ok(`fixture: a CSP that re-allows ${origin.replace(/^https?:\/\//, '')} is rejected`,
@@ -3144,11 +3146,12 @@ function runInstructorSidebarBadgeGate() {
  * removes the redundant status destination, and retains status in the
  * Overview/Profile content where instructors can still read it.
  */
-function instructorDashboardNavigationContract(publicData, modelData, dashboardView) {
+function instructorDashboardNavigationContract(publicData, modelData, dashboardView, announcementsPartial) {
   const client = typeof publicData === 'string' ? publicData : '';
   const model = typeof modelData === 'string' ? modelData : '';
   const view = typeof dashboardView === 'string' ? dashboardView : '';
-  if (!client || !model || !view) return false;
+  const partial = typeof announcementsPartial === 'string' ? announcementsPartial : '';
+  if (!client || !model || !view || !partial) return false;
 
   const instructorNav = /['"]instructor['"]\s*:\s*\[([\s\S]*?)\]\s*,\s*['"]admin['"]\s*:/i;
   const clientNav = instructorNav.exec(client);
@@ -3166,7 +3169,8 @@ function instructorDashboardNavigationContract(publicData, modelData, dashboardV
   return expectedNav(clientNav[1]) &&
     expectedNav(modelNav[1]) &&
     /data-section=["']announcements["'][^>]*>[^<]*News &amp; Announcements/i.test(view) &&
-    /tmpl-instructor-announcements["'][^>]*>[\s\S]*?News &amp; Announcements/i.test(view) &&
+    /tmpl-instructor-announcements["'][^>]*>[\s\S]*?include\(['"]partials\/dashboard-announcements['"]/i.test(view) &&
+    /<h3[^>]*>News &amp; Announcements<\/h3>/i.test(partial) &&
     !/Instructor News/i.test(view) &&
     !/tmpl-instructor-status/i.test(view) &&
     !/['"]status['"]\s*:\s*['"]tmpl-instructor-status['"]/i.test(view) &&
@@ -3178,10 +3182,11 @@ function runInstructorDashboardNavigationGate() {
   const { ok } = rec;
   const root = path.join(__dirname, '..');
   const dashboardView = fs.readFileSync(path.join(root, 'views', 'dashboard.ejs'), 'utf8');
+  const announcementsPartial = fs.readFileSync(path.join(root, 'views', 'partials', 'dashboard-announcements.ejs'), 'utf8');
   const publicData = fs.readFileSync(path.join(root, 'public', 'js', 'data.js'), 'utf8');
   const modelData = fs.readFileSync(path.join(root, 'models', 'data.js'), 'utf8');
   const passes = (client, model, view) =>
-    instructorDashboardNavigationContract(client, model, view);
+    instructorDashboardNavigationContract(client, model, view, announcementsPartial);
 
   ok('instructor navigation renames News and removes the Status destination while preserving profile/overview status',
     passes(publicData, modelData, dashboardView));
@@ -3195,6 +3200,8 @@ function runInstructorDashboardNavigationGate() {
     !passes(publicData, modelData, dashboardView.replace(
       'News &amp; Announcements</button>',
       'Instructor News</button>')) &&
+    !instructorDashboardNavigationContract(publicData, modelData, dashboardView,
+      announcementsPartial.replace('News &amp; Announcements', 'Instructor News')) &&
     !passes(publicData, modelData, dashboardView.replace(
       "'announcements': 'tmpl-instructor-announcements',",
       "'announcements': 'tmpl-instructor-announcements',\n          'status': 'tmpl-instructor-status',")));
@@ -3269,7 +3276,7 @@ function containsLikelyDocumentationSecret(value) {
   const withoutLabeledNonSecrets = text
     // Integrity evidence is safe only when its algorithm and exact 64-hex
     // shape are explicit. The label may wrap onto the preceding line.
-    .replace(/\b(?:aggregate\s+)?SHA-256\s*(?:(?:is|to|:)\s*)?(?:\r?\n[ \t]*)?`[0-9a-f]{64}`/gi,
+    .replace(/\b(?:aggregate\s+)?SHA-256\s*(?:(?:is|to|:)\s*)?(?:\r?\n[ \t]*)?`?[0-9a-f]{64}`?/gi,
       'SHA-256 `[recognized-integrity-digest]`')
     // Production Git evidence is safe only when the 40-hex value is bound to
     // an explicit deployed/runtime baseline label.
@@ -3291,10 +3298,24 @@ function containsLikelyDocumentationSecret(value) {
     // weakening the unlabeled long-hex rejection below.
     .replace(/\b(?:pushed\s+)?product\s+commit\s*`[0-9a-f]{40}`/gi,
       'product commit `[recognized-git-commit]`')
-    .replace(/\bwhose\s+parent\s+is\s*`[0-9a-f]{40}`/gi,
+    .replace(/\bwhose\s+parent\s+is\s*`?[0-9a-f]{40}`?/gi,
       'parent Git commit `[recognized-git-commit]`');
 
-  return /eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z]|AKIA[0-9A-Z]{16}|[0-9a-f]{40,}/i.test(withoutLabeledNonSecrets);
+  // README/deployment history records public Git object IDs beside explicit
+  // source, commit, baseline, release, or recovery labels. Accept a 40-hex ID
+  // only when that provenance label is nearby; secret-shaped labels remain
+  // fail-closed and unlabelled hashes are still rejected below.
+  const withLabeledPublicGitIds = withoutLabeledNonSecrets.replace(
+    /(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])/gi,
+    (hash, offset, source) => {
+      const context = source.slice(Math.max(0, offset - 180), offset).split(/\r?\n/).slice(-3).join(' ');
+      const provenance = /\b(?:git(?:hub)?|commit|source|baseline|recovery|rollback|head|main|release|product|published|candidate|deployment|fingerprint|manifest|runtime|documentation\s+successor)\b/i.test(context);
+      const secretLabel = /\b(?:secret|password|token|credential|api\s+key|private\s+key)\b/i.test(context);
+      return provenance && !secretLabel ? '[recognized-public-git-id]' : hash;
+    }
+  );
+
+  return /eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z]|AKIA[0-9A-Z]{16}|[0-9a-f]{40,}/i.test(withLabeledPublicGitIds);
 }
 
 function runCloudinaryDocsGate() {
@@ -3339,6 +3360,7 @@ function runCloudinaryDocsGate() {
       'Production is on deployed runtime baseline `0123456789abcdef0123456789abcdef01234567`.\n' +
       'The current technical Production baseline `1357902468abcdef1357902468abcdef13579024` is accepted.\n' +
       'Repository HEAD `89abcdef0123456789abcdef0123456789abcdef` is a later documentation-only commit.\n' +
+      'Its completed documentation successor is `0123456789abcdef0123456789abcdef01234567`.\n' +
       'Git commit\nSHA-1 `fedcba9876543210fedcba9876543210fedcba98`.\n' +
       'Git tree SHA-1 `1234567890abcdef1234567890abcdef12345678`.\n' +
       'Package aggregate SHA-256\n`0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef`.\n' +
@@ -3347,8 +3369,11 @@ function runCloudinaryDocsGate() {
       'Local maintenance manifest SHA-256\n`abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789`.\n' +
       'Cleanup fingerprint SHA-256\n`0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef`.'));
   ok('fixture: an unlabeled long-hex value is rejected',
+    containsLikelyDocumentationSecret('value `0123456789abcdef0123456789abcdef01234567`') &&
     containsLikelyDocumentationSecret('value `0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef`') &&
     containsLikelyDocumentationSecret('value `ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789`'));
+  ok('fixture: a secret-labeled Git-shaped value is rejected',
+    containsLikelyDocumentationSecret('Cloudinary API secret `0123456789abcdef0123456789abcdef01234567`'));
   ok('fixture: a JWT-shaped value is rejected',
     containsLikelyDocumentationSecret('eyJabcdefghijklmnopqrstuv.abcdefghijklmnopqrstuvwxyz012345.abcdefghijklmno'));
   ok('fixture: a PEM marker is rejected',
@@ -9917,8 +9942,8 @@ const EXPECTED_CURRENT_PACKAGE_INVENTORY = Object.freeze({
    even when the current evidence row has not yet been synchronized. */
 const EXPECTED_LIVE_PACKAGE_INVENTORY = Object.freeze({
   files: 217,
-  bytes: '8,672,253',
-  sha256: '1cc20ecdd205288ec7c491c1b2281fb349c71c9046a28066c4823e6f59261f2e',
+  bytes: '8,672,378',
+  sha256: '73c316fb658c8fe5a4428d7784f737a2f11426c974559e41fda045dad54ecc16',
 });
 
 /** PURE: compare a manifest with this gate's independent exact-byte pin. */
@@ -16149,9 +16174,13 @@ async function runBoundedAnonymousDenialGate() {
     const eventAudienceMigration = readIf(path.join('database', 'supabase', '0025_event_audience.sql'));
     const adminInstructorMigration = readIf(path.join('database', 'supabase', '0026_admin_instructor_profile_integrity.sql'));
     const routeMetricsMigration = readIf(path.join('database', 'supabase', '0027_route_edge_geometry_metrics.sql'));
-    ok('Supabase migration sources are contiguous through 0028 (walking path source is present)',
+    const departmentNewsMigration = readIf(path.join('database', 'supabase', '0029_department_news_admin.sql'));
+    const routeInstructionMigration = readIf(path.join('database', 'supabase', '0030_route_instruction_lists.sql'));
+    ok('Supabase migration sources are contiguous through 0030 (current source migrations are present)',
       migrations.includes('0028_walking_2d_routes.sql') &&
-      numbers.length === 28 && numbers.every((n, index) => n === String(index + 1).padStart(4, '0')) &&
+      migrations.includes('0029_department_news_admin.sql') &&
+      migrations.includes('0030_route_instruction_lists.sql') &&
+      numbers.length === 30 && numbers.every((n, index) => n === String(index + 1).padStart(4, '0')) &&
       migrations.includes('0020_room_schedule_documents.sql') &&
       migrations.includes('0021_minimal_instructor_oauth_registration.sql') &&
       /PREPARED FOR OWNER REVIEW; NOT APPLIED BY CODEX/i.test(minimalInstructorMigration) &&
@@ -16176,7 +16205,11 @@ async function runBoundedAnonymousDenialGate() {
       /source-only until the owner explicitly applies/i.test(routeMetricsMigration) &&
       /app_set_route_edge_geometry_metrics_one_way/i.test(routeMetricsMigration) &&
       /SECURITY INVOKER/i.test(routeMetricsMigration) &&
-      /GRANT EXECUTE[\s\S]*TO service_role/i.test(routeMetricsMigration));
+      /GRANT EXECUTE[\s\S]*TO service_role/i.test(routeMetricsMigration) &&
+      /app_update_admin_managed_user_v2/i.test(departmentNewsMigration) &&
+      /GRANT EXECUTE ON FUNCTION public\.app_update_admin_managed_user_v2[\s\S]*TO service_role/i.test(departmentNewsMigration) &&
+      /campus_route_instruction_lists/i.test(routeInstructionMigration) &&
+      /GRANT SELECT, INSERT, UPDATE, DELETE ON public\.campus_route_instruction_lists TO service_role/i.test(routeInstructionMigration));
 
     const schema = readIf(path.join('database', 'schema.sql'));
     ok('no anonymous-denial table was added to the MySQL schema',

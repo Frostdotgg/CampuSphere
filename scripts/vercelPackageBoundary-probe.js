@@ -80,8 +80,8 @@ const VERCEL_JSON_FILE = 'vercel.json';
    or quality-gate edit cannot silently bless changed deployable bytes. */
 const EXPECTED_PACKAGE_INVENTORY = Object.freeze({
   files: 217,
-  bytes: 8672253,
-  sha256: '1cc20ecdd205288ec7c491c1b2281fb349c71c9046a28066c4823e6f59261f2e',
+  bytes: 8672378,
+  sha256: '73c316fb658c8fe5a4428d7784f737a2f11426c974559e41fda045dad54ecc16',
 });
 
 /* M12.P1-R8 label correction.

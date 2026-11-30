@@ -74,10 +74,10 @@ function resetContract(source) {
 
 function workerContract(source) {
   const precache = (source.match(/PRECACHE_URLS\s*=\s*\[([\s\S]*?)\]/) || [])[1] || '';
-return /CACHE_VERSION\s*=\s*'v53'/.test(source) &&
-    !/CACHE_VERSION\s*=\s*'v52'/.test(source) &&
+  return /CACHE_VERSION\s*=\s*'v61'/.test(source) &&
+    !/CACHE_VERSION\s*=\s*'v60'/.test(source) &&
     (precache.match(/\/css\/styles\.css\?v=\d+/g) || []).length === 1 &&
-    precache.includes("'/css/styles.css?v=13'");
+    precache.includes("'/css/styles.css?v=14'");
 }
 
 function secondaryVariantContract(source) {
@@ -192,11 +192,11 @@ const stylesheetConsumers = [
   'views/vr.ejs',
   'views/vr-route.ejs',
 ].map(read);
-check('cache', 'every shared stylesheet consumer uses v13',
+check('cache', 'every shared stylesheet consumer uses v14',
   stylesheetConsumers.every((source) =>
     (source.match(/\/css\/styles\.css\?v=\d+/g) || []).length === 1 &&
-    source.includes('/css/styles.css?v=13')));
-check('cache', 'service worker advances to v53 and precaches only the v13 stylesheet',
+    source.includes('/css/styles.css?v=14')));
+check('cache', 'service worker is v61 and precaches only the v14 stylesheet',
   workerContract(serviceWorker));
 
 console.log('\n[shared buttons] rejecting fixtures');
@@ -206,8 +206,8 @@ check('fixtures', 'removing the secondary variant is rejected',
   !secondaryVariantContract(css.replace('.btn--secondary {', '.btn--secondary-removed {')));
 check('fixtures', 'a low-contrast route endpoint is rejected',
   !themeContrastIsAa({ ...lightVars, '--route-action-bg-end': '#22c55e' }));
-check('fixtures', 'a stale v52 worker is rejected',
-!workerContract(serviceWorker.replace("CACHE_VERSION = 'v53'", "CACHE_VERSION = 'v52'")));
+check('fixtures', 'a stale v60 worker is rejected',
+  !workerContract(serviceWorker.replace("CACHE_VERSION = 'v61'", "CACHE_VERSION = 'v60'")));
 
 if (failures.length === 0) {
   console.log(`\nSHARED-BUTTON-THEME-PROBE OK: ${checks}/${checks}`);

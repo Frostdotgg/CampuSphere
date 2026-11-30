@@ -20,6 +20,10 @@ const {
   WALKING_GUIDED_VR_ROUTES,
   DEFERRED_GUIDED_VR_DESTINATIONS
 } = require('../config/guidedVrRoutes');
+const localFixtureProfile = require('./qaLocalFixtureProfile');
+const VERIFIED_GUIDED_ROUTES = localFixtureProfile.localGuidedRoutes(GUIDED_VR_ROUTES);
+const VERIFIED_WALKING_ROUTES = localFixtureProfile.localGuidedRoutes(WALKING_GUIDED_VR_ROUTES);
+const VERIFIED_VEHICLE_EXIT_ROUTES = localFixtureProfile.localGuidedRoutes(VEHICLE_EXIT_GUIDED_VR_ROUTES);
 const { getRegressionCredentials } = require('./regressionCredentials');
 const { createProbeSessionTracker } = require('./probeSessionLifecycle');
 
@@ -142,7 +146,7 @@ async function runMode(scope, base, authSource) {
     check(scope, 'authenticated building catalog is available',
       response.status === 200 && response.json && response.json.success === true && buildings.length > 0);
 
-    for (const route of GUIDED_VR_ROUTES) {
+    for (const route of VERIFIED_GUIDED_ROUTES) {
       const key = route.destination_node_key;
       const exact = buildings.filter((building) =>
         building && normName(building.name) === normName(route.destination_name));
@@ -195,11 +199,11 @@ async function runMode(scope, base, authSource) {
         priorHtml.includes(htmlStepHref(`/vr/to/${buildingId}`, 'vehicle', finalStep)));
     }
 
-    const walkingDestinationNames = new Set(WALKING_GUIDED_VR_ROUTES.map((route) =>
+    const walkingDestinationNames = new Set(VERIFIED_WALKING_ROUTES.map((route) =>
       normName(route.destination_name)));
-    const vehicleExitDestinationNames = new Set(VEHICLE_EXIT_GUIDED_VR_ROUTES.map((route) =>
+    const vehicleExitDestinationNames = new Set(VERIFIED_VEHICLE_EXIT_ROUTES.map((route) =>
       normName(route.destination_name)));
-    for (const walkingRoute of WALKING_GUIDED_VR_ROUTES) {
+    for (const walkingRoute of VERIFIED_WALKING_ROUTES) {
       const walkingMatches = buildings.filter((building) =>
         normName(building && building.name) === normName(walkingRoute.destination_name));
       const walkingIds = walkingMatches
@@ -304,7 +308,7 @@ async function runMode(scope, base, authSource) {
         !exitFinalHtml.includes('Walk back to Guard House'));
     }
 
-    for (const vehicleExitRoute of VEHICLE_EXIT_GUIDED_VR_ROUTES) {
+    for (const vehicleExitRoute of VERIFIED_VEHICLE_EXIT_ROUTES) {
       const key = vehicleExitRoute.destination_node_key;
       const vehicleExitMatches = buildings.filter((building) =>
         normName(building && building.name) === normName(vehicleExitRoute.destination_name));
@@ -394,9 +398,9 @@ async function runMode(scope, base, authSource) {
       }
     }
     check(scope, 'all Walking destinations also have a Vehicle exit catalog entry',
-      WALKING_GUIDED_VR_ROUTES.every((route) => vehicleExitDestinationNames.has(normName(route.destination_name))));
+      VERIFIED_WALKING_ROUTES.every((route) => vehicleExitDestinationNames.has(normName(route.destination_name))));
 
-    const invalidModeRoute = WALKING_GUIDED_VR_ROUTES[0];
+    const invalidModeRoute = VERIFIED_WALKING_ROUTES[0];
     const invalidModeBuilding = buildings.find((building) =>
       normName(building && building.name) === normName(invalidModeRoute && invalidModeRoute.destination_name));
     const invalidModeBuildingId = invalidModeBuilding ? Number(invalidModeBuilding.route_destination_id) : null;
@@ -407,12 +411,25 @@ async function runMode(scope, base, authSource) {
         response.json.code === 'invalid_travel_mode');
     }
 
-    const vehicleOnlyRoute = GUIDED_VR_ROUTES.find((route) =>
-      !walkingDestinationNames.has(normName(route.destination_name)));
+    const vehicleOnlyRoute = localFixtureProfile.isSourceSeedProfile()
+      ? null
+      : GUIDED_VR_ROUTES.find((route) => !walkingDestinationNames.has(normName(route.destination_name)));
     const vehicleOnlyBuilding = buildings.find((building) =>
       normName(building && building.name) === normName(vehicleOnlyRoute && vehicleOnlyRoute.destination_name));
     const vehicleOnlyBuildingId = vehicleOnlyBuilding ? Number(vehicleOnlyBuilding.route_destination_id) : null;
-    if (vehicleOnlyRoute && Number.isInteger(vehicleOnlyBuildingId) && vehicleOnlyBuildingId > 0) {
+    if (localFixtureProfile.isSourceSeedProfile()) {
+      const localBothModeRoute = VERIFIED_GUIDED_ROUTES[0];
+      const localBothModeBuilding = buildings.find((building) =>
+        normName(building && building.name) === normName(localBothModeRoute && localBothModeRoute.destination_name));
+      const localBothModeId = localBothModeBuilding ? Number(localBothModeBuilding.route_destination_id) : null;
+      response = Number.isInteger(localBothModeId) && localBothModeId > 0
+        ? await request(`/vr/to/${localBothModeId}`, { headers: htmlHeaders })
+        : { status: 0, text: '' };
+      const chooserHtml = response.text || '';
+      check(scope, 'local Library route without a mode opens the two-mode chooser',
+        response.status === 200 && chooserHtml.includes('How are you traveling') &&
+        chooserHtml.includes('?mode=walking') && chooserHtml.includes('?mode=vehicle'));
+    } else if (vehicleOnlyRoute && Number.isInteger(vehicleOnlyBuildingId) && vehicleOnlyBuildingId > 0) {
       response = await request(`/vr/to/${vehicleOnlyBuildingId}`, { headers: htmlHeaders });
       const vehicleOnlyHtml = response.text || '';
       check(scope, 'vehicle-only destination keeps the direct Vehicle launch',

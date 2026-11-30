@@ -535,7 +535,12 @@ function evaluateCspContract(directives) {
   if (!has('style-src-elem', "'self'")) violations.push('style-src-elem lost self');
   if (!list('style-src-elem').some((v) => /^'nonce-/.test(v))) violations.push('style-src-elem lost its nonce');
   if (!has('font-src', 'https://fonts.gstatic.com')) violations.push('font-src lost Google Fonts');
-  if (!has('img-src', 'https://*.tile.openstreetmap.org')) violations.push('img-src lost OSM tiles');
+  const osmTileOrigin = 'https://tile.openstreetmap.org';
+  if (!has('img-src', osmTileOrigin)) violations.push('img-src lost the Leaflet tile host');
+  if (!has('img-src', 'https://*.tile.openstreetmap.org')) violations.push('img-src lost OSM tile subdomains');
+  if (Object.keys(d).some((name) => name !== 'img-src' && has(name, osmTileOrigin))) {
+    violations.push('the Leaflet tile host is allowed outside img-src');
+  }
   if (!has('img-src', 'data:')) violations.push('img-src lost data: (vendor CSS uses data URIs)');
   if (!has('img-src', 'https://res.cloudinary.com')) violations.push('img-src lost Cloudinary');
   if (!has('media-src', 'https://res.cloudinary.com')) violations.push('media-src lost Cloudinary');

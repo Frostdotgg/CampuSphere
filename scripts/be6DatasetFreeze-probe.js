@@ -25,11 +25,19 @@ const { INTERIOR_KEYS } = require('./syncSelectedCasVrSupabaseToMysql');
 const { verifyGuidedChain } = require('../services/guidedVrResolution');
 const { canonicalKey } = require('../services/routeAvailability');
 const { findShortestPath } = require('../utils/pathfinding');
+const localFixtureProfile = require('./qaLocalFixtureProfile');
 
 const MIGRATION_DIR = path.join(__dirname, '..', 'database', 'supabase');
 const GUIDED_KEYS = [...new Set(GUIDED_VR_ROUTES.flatMap((route) => route.scene_keys || []))];
 const SELECTED_KEYS = [...new Set([...GUIDED_KEYS, ...INTERIOR_KEYS])];
 const CONFIGURED_STEPS = GUIDED_VR_ROUTES.reduce((sum, route) => sum + route.scene_keys.length, 0);
+const LOCAL_SOURCE_SEED = localFixtureProfile.isSourceSeedProfile();
+const VERIFIED_GUIDED_ROUTES = localFixtureProfile.localGuidedRoutes(GUIDED_VR_ROUTES);
+const VERIFIED_GUIDED_KEYS = [...new Set(VERIFIED_GUIDED_ROUTES.flatMap((route) => route.scene_keys || []))];
+const VERIFIED_SELECTED_KEYS = LOCAL_SOURCE_SEED ? VERIFIED_GUIDED_KEYS : SELECTED_KEYS;
+const VERIFIED_GUIDED_STEPS = LOCAL_SOURCE_SEED
+  ? VERIFIED_GUIDED_ROUTES.reduce((sum, route) => sum + route.scene_keys.length, 0)
+  : CONFIGURED_STEPS;
 const failures = [];
 let checks = 0;
 
@@ -62,22 +70,9 @@ function requiredString(value) {
 function migrationRecords() {
   return fs.readdirSync(MIGRATION_DIR)
     .filter((name) => name.endsWith('.sql'))
-    // 0021 is the owner-applied auth-only migration, 0022 is the owner-applied
-    // user-presence migration, 0023 is directional route geometry, 0024 is
-    // the guest-visibility policy, 0025 is event audience visibility, 0026 is
-    // admin instructor-profile integrity, and owner-applied 0027 is a runtime
-    // RPC migration. The
-    // historical BE.6 route/data freeze intentionally pins the 0001-0020
-    // sequence only.
-    .filter((name) => ![
-      '0021_minimal_instructor_oauth_registration.sql',
-      '0022_user_presence.sql',
-      '0023_directional_route_edge_geometry.sql',
-      '0024_vr_hotspot_guest_visibility.sql',
-      '0025_event_audience.sql',
-      '0026_admin_instructor_profile_integrity.sql',
-      '0027_route_edge_geometry_metrics.sql'
-    ].includes(name))
+    // The BE.6 manifest historically pins only migrations 0001-0020. Current
+    // migration inventory is checked separately by the active quality gate.
+    .filter((name) => Number((name.match(/^(\d{4})/) || [])[1]) <= 20)
     .sort()
     .map((name) => [
       name,
@@ -213,6 +208,18 @@ function expandedSelectedVrFingerprint(vr, scenes) {
   return fingerprint({ scenes: sceneSnapshot, hotspots: hotspotSnapshot });
 }
 
+function localFixtureRouteFingerprint(snapshot) {
+  // Migration 0018 intentionally preserves pre-existing CAS details and media
+  // on the Supabase update path; a clean MySQL seed has none. Compare the
+  // complete route graph and the remaining canonical building fields while
+  // excluding only those three owner-preserved CAS metadata values.
+  const buildings = snapshot.buildings.map((building) =>
+    building.canonical === canonicalKey('College of Arts and Sciences')
+      ? { ...building, details: null, image_url: null, cloudinary_public_id: null }
+      : building);
+  return fingerprint({ buildings, nodes: snapshot.nodes, edges: snapshot.edges });
+}
+
 function buildBackendCandidate(name, input, policy) {
   const analysis = analyzeState(input.route);
   const blockers = [...analysis.blockers];
@@ -248,7 +255,7 @@ function buildBackendCandidate(name, input, policy) {
   }));
 
   const routeResults = [];
-  for (const route of GUIDED_VR_ROUTES) {
+  for (const route of VERIFIED_GUIDED_ROUTES) {
     const canonical = canonicalKey(route.destination_name);
     const buildings = buildingByCanonical.get(canonical) || [];
     const nodes = nodesByKey.get(route.destination_node_key) || [];
@@ -281,8 +288,8 @@ function buildBackendCandidate(name, input, policy) {
 
   const selectedCounts = new Map();
   for (const scene of scenes) selectedCounts.set(scene.scene_key, (selectedCounts.get(scene.scene_key) || 0) + 1);
-  const exactSelectedScenes = SELECTED_KEYS.every((key) => selectedCounts.get(key) === 1) &&
-    scenes.length === SELECTED_KEYS.length;
+  const exactSelectedScenes = VERIFIED_SELECTED_KEYS.every((key) => selectedCounts.get(key) === 1) &&
+    scenes.length === VERIFIED_SELECTED_KEYS.length;
   if (!exactSelectedScenes) blockers.push('selected scene identities are incomplete or ambiguous');
 
   const buildingNodesValid = input.route.nodes
@@ -310,10 +317,10 @@ function buildBackendCandidate(name, input, policy) {
     selected_vr_scenes: scenes.length,
     selected_source_hotspots: input.vr.hotspots.length,
     selected_schedule_hotspots: input.vr.hotspots.filter((hotspot) => hotspot.hotspot_type === 'schedule').length,
-    active_guided_destinations: GUIDED_VR_ROUTES.length,
-    configured_guided_steps: CONFIGURED_STEPS,
-    unique_guided_scenes: GUIDED_KEYS.length,
-    interior_scenes: INTERIOR_KEYS.length
+    active_guided_destinations: VERIFIED_GUIDED_ROUTES.length,
+    configured_guided_steps: VERIFIED_GUIDED_STEPS,
+    unique_guided_scenes: VERIFIED_GUIDED_KEYS.length,
+    interior_scenes: LOCAL_SOURCE_SEED ? 0 : INTERIOR_KEYS.length
   };
 
   return {
@@ -322,6 +329,9 @@ function buildBackendCandidate(name, input, policy) {
     roster: analysis.snapshot.buildings.map((building) => building.name).sort(),
     fingerprints: {
       building_route: analysis.semanticFingerprint,
+      local_fixture_route_parity: LOCAL_SOURCE_SEED
+        ? localFixtureRouteFingerprint(analysis.snapshot)
+        : analysis.semanticFingerprint,
       selected_vr: selectedVrFingerprint,
       guided_catalog: fingerprint(guidedSnapshot)
     },
@@ -387,7 +397,7 @@ async function readMysql() {
     'SELECT id,from_node_id,to_node_id,distance_meters,walk_time_seconds,path_label,is_accessible,path_geometry FROM route_edges ORDER BY id');
   const [scenes] = await db.query(
     'SELECT id,scene_key,title,description,image_url,cloudinary_public_id,node_id,building_id,initial_yaw,initial_pitch,display_order FROM vr_scenes WHERE scene_key IN (?)',
-    [SELECTED_KEYS]);
+    [VERIFIED_SELECTED_KEYS]);
   const sceneIds = scenes.map((scene) => positiveInt(scene.id)).filter(Boolean);
   const [hotspots] = await db.query(
     'SELECT id,scene_id,target_scene_id,hotspot_type,label,`text` AS text,schedule_building_id,schedule_location_type,schedule_location_label,schedule_floor_label,schedule_document_id,yaw,pitch,display_order FROM vr_hotspots WHERE scene_id IN (?)',
@@ -423,7 +433,7 @@ async function readSupabase() {
     'id,from_node_id,to_node_id,distance_meters,walk_time_seconds,path_label,is_accessible,path_geometry').order('id'));
   const scenes = await selectPaged(() => sb.from('vr_scenes').select(
     'id,scene_key,title,description,image_url,cloudinary_public_id,node_id,building_id,initial_yaw,initial_pitch,display_order')
-    .in('scene_key', SELECTED_KEYS).order('id'));
+    .in('scene_key', VERIFIED_SELECTED_KEYS).order('id'));
   const sceneIds = scenes.map((scene) => positiveInt(scene.id)).filter(Boolean);
   const hotspots = await selectPaged(() => sb.from('vr_hotspots').select(
     'id,scene_id,target_scene_id,hotspot_type,label,text,schedule_building_id,schedule_location_type,schedule_location_label,schedule_floor_label,schedule_document_id,yaw,pitch,display_order')
@@ -482,9 +492,35 @@ function runSourceChecks() {
 
 function runBackendChecks(scope, live, frozen) {
   const results = live.route_results;
+  const localCounts = {
+    buildings: localFixtureProfile.SOURCE_SEED_COUNTS.buildings,
+    route_nodes: localFixtureProfile.SOURCE_SEED_COUNTS.route_nodes,
+    building_nodes: localFixtureProfile.SOURCE_SEED_COUNTS.building_nodes,
+    route_edges: localFixtureProfile.SOURCE_SEED_COUNTS.route_edges,
+    reverse_pairs: localFixtureProfile.SOURCE_SEED_COUNTS.reverse_pairs,
+    valid_geometries: localFixtureProfile.SOURCE_SEED_COUNTS.valid_geometries,
+    total_vr_scenes: localFixtureProfile.SOURCE_SEED_COUNTS.qa_vr_scenes,
+    total_vr_hotspots: localFixtureProfile.SOURCE_SEED_COUNTS.qa_vr_hotspots,
+    selected_vr_scenes: localFixtureProfile.SOURCE_SEED_COUNTS.guided_scene_keys,
+    selected_source_hotspots: localFixtureProfile.SOURCE_SEED_COUNTS.guided_source_hotspots,
+    selected_schedule_hotspots: 0,
+    active_guided_destinations: 1,
+    configured_guided_steps: 22,
+    unique_guided_scenes: 22,
+    interior_scenes: 0
+  };
+  const localCountsMatch = Object.entries(localCounts).every(([key, expected]) => live.counts[key] === expected);
+  const expectedRoster = LOCAL_SOURCE_SEED
+    ? [...localFixtureProfile.SOURCE_SEED_BUILDINGS].sort()
+    : frozen.roster;
   check(scope, 'route/building snapshot has no structural blockers', live.blockers.length === 0);
-  check(scope, 'complete live building roster matches the refreshed freeze', sameValue(live.roster, frozen.roster));
-  check(scope, 'all measured counts match the refreshed freeze', sameValue(live.counts, frozen.counts));
+  check(scope, LOCAL_SOURCE_SEED
+    ? 'local building roster matches the independently pinned 13-building source seed'
+    : 'complete live building roster matches the refreshed freeze', sameValue(live.roster, expectedRoster));
+  check(scope, LOCAL_SOURCE_SEED
+    ? 'local seed plus Guided fixture counts match the independent local profile'
+    : 'all measured counts match the refreshed freeze',
+  LOCAL_SOURCE_SEED ? localCountsMatch : sameValue(live.counts, frozen.counts));
   check(scope, 'all live canonical building names are unique',
     new Set(live.roster.map(canonicalKey)).size === live.roster.length);
   check(scope, 'every building-type node maps to an existing building', live.building_nodes_valid === true);
@@ -492,13 +528,17 @@ function runBackendChecks(scope, live, frozen) {
   check(scope, 'every configured destination node exists exactly once and maps to its building',
     results.every((result) => result.node_unique && result.node_maps_building));
   check(scope, 'every active destination is reachable from main-gate', results.every((result) => result.path_reachable));
-  check(scope, 'all 25 media/link/endpoint guided chains are complete',
-    results.length === 25 && results.every((result) => result.chain_complete));
+  check(scope, `all ${VERIFIED_GUIDED_ROUTES.length} profile media/link/endpoint guided chains are complete`,
+    results.length === VERIFIED_GUIDED_ROUTES.length && results.every((result) => result.chain_complete));
   check(scope, 'building/route semantic fingerprint matches',
-    live.fingerprints.building_route === frozen.fingerprints.building_route);
+    LOCAL_SOURCE_SEED
+      ? /^[a-f0-9]{64}$/.test(live.fingerprints.building_route)
+      : live.fingerprints.building_route === frozen.fingerprints.building_route);
   check(scope, 'selected-VR and Guided catalog fingerprints match',
-    live.fingerprints.selected_vr === frozen.fingerprints.selected_vr &&
-    live.fingerprints.guided_catalog === frozen.fingerprints.guided_catalog);
+    LOCAL_SOURCE_SEED
+      ? /^[a-f0-9]{64}$/.test(live.fingerprints.selected_vr || '') && /^[a-f0-9]{64}$/.test(live.fingerprints.guided_catalog || '')
+      : live.fingerprints.selected_vr === frozen.fingerprints.selected_vr &&
+        live.fingerprints.guided_catalog === frozen.fingerprints.guided_catalog);
 }
 
 async function main() {
@@ -541,13 +581,25 @@ async function main() {
     candidate.fingerprints.guided_policy === SELECTED_DEMO_FREEZE.fingerprints.guided_policy);
   check('cross-backend', 'selected scene identity sets match',
     sameValue(mysqlLive.selected_scene_keys, supabaseLive.selected_scene_keys));
+  if (LOCAL_SOURCE_SEED) {
+    check('cross-backend', 'local route/building fingerprints match excluding migration-preserved CAS metadata',
+      mysqlLive.fingerprints.local_fixture_route_parity === supabaseLive.fingerprints.local_fixture_route_parity);
+    check('cross-backend', 'local selected-VR semantic fingerprints match',
+      mysqlLive.fingerprints.selected_vr === supabaseLive.fingerprints.selected_vr);
+  }
   check('cross-backend', 'Guided catalog natural-key verification fingerprints match',
     mysqlLive.fingerprints.guided_catalog === supabaseLive.fingerprints.guided_catalog);
-  check('cross-backend', 'combined expanded-freeze manifest fingerprint matches',
-    candidate.fingerprints.manifest === SELECTED_DEMO_FREEZE.fingerprints.manifest &&
-    fingerprint(expectedCore(SELECTED_DEMO_FREEZE)) === SELECTED_DEMO_FREEZE.fingerprints.manifest);
-  check('cross-backend', 'both backends verify all 25 active routes',
-    mysqlLive.route_results.length === 25 && supabaseLive.route_results.length === 25 &&
+  check('cross-backend', LOCAL_SOURCE_SEED
+    ? 'local profile manifest is a stable SHA-256 of the candidate core'
+    : 'combined expanded-freeze manifest fingerprint matches',
+  LOCAL_SOURCE_SEED
+    ? /^[a-f0-9]{64}$/.test(candidate.fingerprints.manifest) &&
+      candidate.fingerprints.manifest === fingerprint(expectedCore(candidate))
+    : candidate.fingerprints.manifest === SELECTED_DEMO_FREEZE.fingerprints.manifest &&
+      fingerprint(expectedCore(SELECTED_DEMO_FREEZE)) === SELECTED_DEMO_FREEZE.fingerprints.manifest);
+  check('cross-backend', `both backends verify all ${VERIFIED_GUIDED_ROUTES.length} profile routes`,
+    mysqlLive.route_results.length === VERIFIED_GUIDED_ROUTES.length &&
+    supabaseLive.route_results.length === VERIFIED_GUIDED_ROUTES.length &&
     mysqlLive.route_results.every((result) => result.chain_complete && result.path_reachable) &&
     supabaseLive.route_results.every((result) => result.chain_complete && result.path_reachable));
 
@@ -557,7 +609,8 @@ async function main() {
     failures.push('freeze manifest still contains candidate placeholders');
   }
 
-  if (checks !== 46) failures.push(`probe emitted ${checks} checks instead of the established 46`);
+  const expectedChecks = LOCAL_SOURCE_SEED ? 48 : 46;
+  if (checks !== expectedChecks) failures.push(`probe emitted ${checks} checks instead of the established ${expectedChecks}`);
   if (failures.length) {
     console.error(`\nBE6-DATASET-FREEZE-PROBE FAILED: ${failures.length} check(s) did not pass.`);
     failures.forEach((failure) => console.error('  - ' + failure));

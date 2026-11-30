@@ -73,6 +73,7 @@
 
 const route = require('./repairSupabaseRouteGraph');
 const vr = require('./syncSelectedCasVrSupabaseToMysql');
+const { assertNoRetiredScheduling: realRetiredSchedulingGuard } = require('../utils/retiredScheduling');
 
 const failures = [];
 function check(section, label, ok) {
@@ -367,8 +368,9 @@ async function runRouteTests() {
 
 /* =========================================================================
    VR sync fixtures: a fully-present selected CAS scope in both backends
-   with DIFFERENT numeric ids, one CAS schedule hotspot, valid guided media,
-   allScenes reference, and an optional out-of-scope Free Roam branch.
+   with DIFFERENT numeric ids, one information hotspot, valid guided media,
+   allScenes reference, and an optional out-of-scope Free Roam branch. The
+   legacy variant is for fingerprint and retirement rejection checks only.
 ========================================================================= */
 const CLOUD = 'https://res.cloudinary.com/demo/image/upload/';
 const EXTERNAL_KEY = 'scene-general-road-16'; // a real non-selected road scene
@@ -386,11 +388,18 @@ function makeVrBackend(idBase, overrides) {
   const casF3 = scenes.find((s) => s.scene_key === 'scene-cas-1st-floor-3').id;
   const hotspots = [{
     id: idBase + 500, scene_id: casF3, target_scene_id: null,
-    hotspot_type: 'schedule', label: 'View Room Schedule', text: null,
-    schedule_building_id: idBase + 900, schedule_location_type: 'room',
-    schedule_location_label: 'CAS 101', schedule_floor_label: 'First Floor',
+    hotspot_type: 'info', label: 'About this room', text: 'Campus information',
+    schedule_building_id: null, schedule_location_type: null,
+    schedule_location_label: null, schedule_floor_label: null,
     yaw: 30, pitch: 0, display_order: 2
   }];
+  if (o.legacySchedule) {
+    Object.assign(hotspots[0], {
+      hotspot_type: 'schedule', label: 'View Room Schedule', text: null,
+      schedule_building_id: idBase + 900, schedule_location_type: 'room',
+      schedule_location_label: 'CAS 101', schedule_floor_label: 'First Floor'
+    });
+  }
   // allScenes reference includes the selected scenes plus (optionally) the
   // external target scene so an out-of-scope branch target resolves.
   const allScenes = scenes.map((s) => ({ id: s.id, scene_key: s.scene_key }));
@@ -445,7 +454,7 @@ function runVrTests() {
     basePlan.counts.scene_present === vr.SELECTED_KEYS.length && basePlan.counts.hotspot_present === 1 &&
     basePlan.counts.scene_insert === 0 && basePlan.counts.scene_update === 0 &&
     basePlan.counts.hotspot_insert === 0 && basePlan.counts.hotspot_update === 0 && basePlan.counts.hotspot_delete === 0);
-  check(S, 'exactly one CAS schedule target', basePlan.schedule_targets === 1);
+  check(S, 'no retired CAS schedule targets are planned', basePlan.schedule_targets === 0);
 
   // FINDING 1: every attribute class changes the semantic fingerprint.
   const baseFp = vr.semanticScopeFingerprint(supabase);
@@ -460,7 +469,9 @@ function runVrTests() {
   check(S, 'hotspot yaw change changes the fingerprint', fpMut((b) => { b.hotspots[0].yaw = 99; }) !== baseFp);
   check(S, 'hotspot pitch change changes the fingerprint', fpMut((b) => { b.hotspots[0].pitch = 9; }) !== baseFp);
   check(S, 'hotspot display_order change changes the fingerprint', fpMut((b) => { b.hotspots[0].display_order = 99; }) !== baseFp);
-  check(S, 'hotspot schedule metadata change changes the fingerprint', fpMut((b) => { b.hotspots[0].schedule_floor_label = 'Second Floor'; }) !== baseFp);
+  const legacyFingerprint = (mutate) => vr.semanticScopeFingerprint(makeVrBackend(1000, { legacySchedule: true, mutate }));
+  check(S, 'legacy hotspot schedule metadata changes the fingerprint',
+    legacyFingerprint((b) => { b.hotspots[0].schedule_floor_label = 'Second Floor'; }) !== legacyFingerprint());
   // hotspot target change: give a scene hotspot then flip its target.
   const withTargetA = vr.semanticScopeFingerprint(makeVrBackend(1000, { external: true }));
   const withTargetB = vr.semanticScopeFingerprint(makeVrBackend(1000, { external: true, mutate: (b) => { b.hotspots[b.hotspots.length - 1].target_scene_id = b.scenes[0].id; b.allScenes = b.allScenes.filter((s) => s.scene_key !== EXTERNAL_KEY); } }));
@@ -513,8 +524,8 @@ function runVrTests() {
   })());
 
   // ---- CORRECTION #4 (Finding 1): required schedule-identity validation ----
-  const schedMut = (mut) => threw(() => vr.semanticScopeFingerprint(makeVrBackend(1000, { mutate: mut })));
-  const schedValid = (mut) => { try { return typeof vr.semanticScopeFingerprint(makeVrBackend(1000, { mutate: mut })) === 'string'; } catch (_) { return false; } };
+  const schedMut = (mut) => threw(() => legacyFingerprint(mut));
+  const schedValid = (mut) => { try { return typeof legacyFingerprint(mut) === 'string'; } catch (_) { return false; } };
   check(S, 'schedule hotspot missing building id -> fingerprint throws', schedMut((b) => { b.hotspots[0].schedule_building_id = null; }));
   check(S, 'schedule hotspot with an unknown building id -> fingerprint throws', schedMut((b) => { b.hotspots[0].schedule_building_id = 424242; }));
   check(S, 'schedule hotspot with an invalid location type -> fingerprint throws', schedMut((b) => { b.hotspots[0].schedule_location_type = 'wing'; }));
@@ -534,8 +545,8 @@ function runVrTests() {
     b.hotspots.push({ id: 8802, scene_id: src, target_scene_id: null, hotspot_type: 'exit', label: null, text: 'x', schedule_building_id: null, schedule_location_type: null, schedule_location_label: null, schedule_floor_label: null, yaw: 0, pitch: 0, display_order: 1 });
   }));
   // Invalid target-side MySQL identity must BLOCK the plan (never a silent delete/replace).
-  check(S, 'an invalid schedule identity in the MySQL target blocks the plan (no silent delete)',
-    vr.buildPlan(makeVrBackend(1000), makeVrBackend(5000, { mutate: (b) => { b.hotspots[0].schedule_building_id = 424242; } })).blockers.length > 0);
+  check(S, 'a retired schedule identity in the MySQL target rejects planning (no silent delete)',
+    threw(() => vr.buildPlan(supabase, makeVrBackend(5000, { legacySchedule: true }))));
 
   // ---- CORRECTION #4 (Finding 2): strict raw-numeric validation ----
   const numThrows = (field, isScene) => (bad) => threw(() => vr.semanticScopeFingerprint(makeVrBackend(1000, { mutate: (b) => { if (isScene) b.scenes[0][field] = bad; else b.hotspots[0][field] = bad; } })));
@@ -650,7 +661,8 @@ function runVrTests() {
   check(S, 'missing guided cloudinary_public_id blocks', vr.buildPlan(makeVrBackend(1000, { mutate: (b) => { b.scenes[0].cloudinary_public_id = null; } }), mysql).blockers.length > 0);
   check(S, 'invalid guided cloudinary_public_id blocks', vr.buildPlan(makeVrBackend(1000, { mutate: (b) => { b.scenes[0].cloudinary_public_id = 'bad id!'; } }), mysql).blockers.length > 0);
   check(S, 'a non-finite scene number blocks (never coerced to 0)', vr.buildPlan(makeVrBackend(1000, { mutate: (b) => { b.scenes[0].initial_yaw = 'not-a-number'; } }), mysql).blockers.length > 0);
-  check(S, 'zero CAS schedule targets blocks', vr.buildPlan(makeVrBackend(1000, { mutate: (b) => { b.hotspots = []; } }), mysql).blockers.length > 0);
+  check(S, 'a schedule-free authority can plan the removal of a stale information hotspot',
+    vr.buildPlan(makeVrBackend(1000, { mutate: (b) => { b.hotspots = []; } }), mysql).counts.hotspot_delete === 1);
 
   // External branch is preserved (excluded from parity planning; counted).
   const extPlan = vr.buildPlan(makeVrBackend(1000, { external: true }), makeVrBackend(5000, { external: true }));
@@ -784,7 +796,10 @@ async function runVrTxTests() {
   const authority = makeVrBackend(1000, { external: true });
   const approvedAuthorityFp = vr.semanticScopeFingerprint(authority);
   // MySQL initially out of parity (a scene + a hotspot mismatch) + the external branch.
-  const initialMysql = makeVrBackend(5000, { external: true, mutate: (b) => { b.scenes[2].title = 'stale'; b.hotspots[0].label = 'stale label'; } });
+  const initialMysql = makeVrBackend(5000, { external: true, mutate: (b) => {
+    b.scenes[2].title = 'stale';
+    b.hotspots[0].text = 'stale information';
+  } });
   const approvedPlan = vr.buildPlan(authority, initialMysql);
   const extBefore = vr.externalBranchFingerprint(initialMysql);
 
@@ -953,6 +968,23 @@ async function runVrTxTests() {
     backupCount(pcParityMsg) === 1 && !/rolled back/i.test(pcParityMsg) && pcParityAdapter._committed() === true && pcParityAdapter._calls().rollback === 0);
 }
 
+function runRetiredVrSafetyTests() {
+  const S = 'vr-retirement';
+  const expected = 'Room scheduling is retired. Complete the owner-controlled data cleanup before synchronization.';
+  const source = makeVrBackend(1000, { legacySchedule: true });
+  const target = makeVrBackend(5000, { legacySchedule: true });
+  const message = (fn) => {
+    try { fn(); return ''; } catch (error) { return error && error.message || ''; }
+  };
+  check(S, 'real guard blocks retired schedule hotspots in the Supabase source',
+    message(() => realRetiredSchedulingGuard(source)) === expected);
+  check(S, 'real guard blocks retired schedule hotspots in the MySQL target',
+    message(() => realRetiredSchedulingGuard(target)) === expected);
+  check(S, 'selected CAS planner refuses before it can produce a reconciliation plan',
+    message(() => vr.buildPlan(source, target)) === expected);
+  check(S, 'stale schedule metadata without a hotspot type also fails closed',
+    message(() => realRetiredSchedulingGuard({ hotspots: [{ schedule_location_label: 'CAS 101' }] })) === expected);
+}
 (async () => {
   console.log('=== CampuSphere BE.4 repair-safety pure probe ===');
   console.log('\n-- Route-graph repair --');
@@ -961,6 +993,8 @@ async function runVrTxTests() {
   runVrTests();
   console.log('\n-- VR transaction + backup/rollback verification --');
   await runVrTxTests();
+  console.log('\n-- Retired CAS VR safety with the real guard --');
+  runRetiredVrSafetyTests();
 
   console.log('');
   if (failures.length === 0) {

@@ -63,13 +63,23 @@ const {
   validatePathGeometry
 } = require('../utils/routeGeometry');
 const { SELECTED_DEMO_FREEZE } = require('../config/selectedDemoFreeze');
+const localFixtureProfile = require('./qaLocalFixtureProfile');
+const LOCAL_SOURCE_SEED = localFixtureProfile.isSourceSeedProfile();
 
 // Owner-applied 0014 must remain immutable. Pinned at RF.2 authoring time.
 const EXPECTED_0014_SHA256 =
   'ad9179bd0def19567b512e495fd3133211288e253c872b260421a912cc44e6aa';
 
-const MYSQL_COUNTS = SELECTED_DEMO_FREEZE.backends.mysql.counts;
-const SUPABASE_COUNTS = SELECTED_DEMO_FREEZE.backends.supabase.counts;
+const LOCAL_ROUTE_COUNTS = {
+  buildings: localFixtureProfile.SOURCE_SEED_COUNTS.buildings,
+  route_nodes: localFixtureProfile.SOURCE_SEED_COUNTS.route_nodes,
+  route_edges: localFixtureProfile.SOURCE_SEED_COUNTS.route_edges,
+  reverse_pairs: localFixtureProfile.SOURCE_SEED_COUNTS.reverse_pairs,
+  valid_geometries: localFixtureProfile.SOURCE_SEED_COUNTS.valid_geometries,
+  routable_destinations: localFixtureProfile.SOURCE_SEED_COUNTS.buildings
+};
+const MYSQL_COUNTS = LOCAL_SOURCE_SEED ? LOCAL_ROUTE_COUNTS : SELECTED_DEMO_FREEZE.backends.mysql.counts;
+const SUPABASE_COUNTS = LOCAL_SOURCE_SEED ? LOCAL_ROUTE_COUNTS : SELECTED_DEMO_FREEZE.backends.supabase.counts;
 // 0015 is owner-applied and IMMUTABLE: its shipped dataset still declares the
 // pre-repair 26-pair shape. Migration 0017 carries the topology correction.
 const EXPECTED_0015_PAIRS = 26;
@@ -104,16 +114,10 @@ const EXPECTED_MIGRATION_PREFIXES = Object.freeze(
 
 function hasExactMigrationSequence(files) {
   if (!Array.isArray(files)) return false;
-  const sorted = files.filter((file) => ![
-    '0021_minimal_instructor_oauth_registration.sql',
-    '0022_user_presence.sql',
-    '0023_directional_route_edge_geometry.sql',
-    '0024_vr_hotspot_guest_visibility.sql',
-    '0025_event_audience.sql',
-    '0026_admin_instructor_profile_integrity.sql',
-    '0027_route_edge_geometry_metrics.sql',
-    '0028_walking_2d_routes.sql'
-  ].includes(file)).slice().sort();
+  const sorted = files.filter((file) => {
+    const match = String(file).match(/^(\d{4})_/);
+    return match && Number(match[1]) <= 20;
+  }).slice().sort();
 
   return (
     sorted.length === EXPECTED_MIGRATION_PREFIXES.length &&

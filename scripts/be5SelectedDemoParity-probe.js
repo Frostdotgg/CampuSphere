@@ -428,19 +428,12 @@ function runMigrationTests() {
   const dir = path.join(root, 'database', 'supabase');
   const migrationName = '0019_be5_selected_demo_parity.sql';
   const migrationPath = path.join(dir, migrationName);
-  // Owner-applied 0027 is a later route-metrics RPC and is deliberately outside
-  // the historical 0001-0020 data-freeze continuity check.
+  // This is a historical 0001-0020 continuity check. Later source migrations
+  // are validated by the current migration inventory gate.
   const files = fs.readdirSync(dir)
-    .filter((file) => file.endsWith('.sql') && file !== '0027_route_edge_geometry_metrics.sql')
+    .filter((file) => file.endsWith('.sql') && Number((file.match(/^(\d{4})/) || [])[1]) <= 20)
     .sort();
-  const freezeFiles = files.filter((file) => ![
-    '0021_minimal_instructor_oauth_registration.sql',
-    '0022_user_presence.sql',
-    '0023_directional_route_edge_geometry.sql',
-    '0024_vr_hotspot_guest_visibility.sql',
-    '0025_event_audience.sql',
-    '0026_admin_instructor_profile_integrity.sql'
-  ].includes(file));
+  const freezeFiles = files;
   check(section, 'route-data freeze migration source list remains contiguous 0001-0020',
     freezeFiles.length === 20 &&
     freezeFiles[0].startsWith('0001_') &&

@@ -64,6 +64,8 @@ const { validatePathGeometry } = require('../utils/routeGeometry');
 const data = require('../models/data');
 const { GUIDED_VR_ROUTES } = require('../config/guidedVrRoutes');
 const { SELECTED_DEMO_FREEZE } = require('../config/selectedDemoFreeze');
+const localFixtureProfile = require('./qaLocalFixtureProfile');
+const VERIFIED_GUIDED_ROUTES = localFixtureProfile.localGuidedRoutes(GUIDED_VR_ROUTES);
 
 const EXPECTED_BUILDINGS = data.buildings.length;
 const CAS_NAME = 'College of Arts and Sciences';
@@ -219,12 +221,20 @@ COMMIT;
 --------------------------------------------------------------------------- */
 function verifyBackend(scope, buildings, nodes, edges) {
   const frozen = SELECTED_DEMO_FREEZE.backends[scope];
-  check(scope, `complete live roster has ${frozen.counts.buildings} buildings (found ${buildings.length})`,
-    buildings.length === frozen.counts.buildings);
+  const expectedRoster = localFixtureProfile.isSourceSeedProfile()
+    ? [...localFixtureProfile.SOURCE_SEED_BUILDINGS].sort()
+    : frozen.roster;
+  const expectedCounts = localFixtureProfile.isSourceSeedProfile()
+    ? localFixtureProfile.SOURCE_SEED_COUNTS
+    : frozen.counts;
+  check(scope, `complete ${localFixtureProfile.isSourceSeedProfile() ? 'local fixture' : 'live'} roster has ${expectedCounts.buildings} buildings (found ${buildings.length})`,
+    buildings.length === expectedCounts.buildings);
 
   const liveNames = buildings.map((building) => building.name).sort();
-  check(scope, 'complete live roster matches the refreshed backend freeze',
-    JSON.stringify(liveNames) === JSON.stringify(frozen.roster));
+  check(scope, localFixtureProfile.isSourceSeedProfile()
+    ? 'complete local roster matches the independently pinned 13-building seed profile'
+    : 'complete live roster matches the refreshed backend freeze',
+  JSON.stringify(liveNames) === JSON.stringify(expectedRoster));
   check(scope, 'all live canonical building names are unique',
     new Set(buildings.map((building) => norm(building.name))).size === buildings.length);
 
@@ -241,10 +251,10 @@ function verifyBackend(scope, buildings, nodes, edges) {
     list.push(node);
     nodesByKey.set(node.node_key, list);
   }
-  check(scope, 'all 25 active destination buildings exist exactly once', GUIDED_VR_ROUTES.every((route) =>
+  check(scope, `all ${VERIFIED_GUIDED_ROUTES.length} profile destinations exist exactly once`, VERIFIED_GUIDED_ROUTES.every((route) =>
     (buildingByCanonical.get(norm(route.destination_name)) || []).length === 1));
-  check(scope, 'all configured natural destination nodes exist exactly once and map to their building',
-    GUIDED_VR_ROUTES.every((route) => {
+  check(scope, `all ${VERIFIED_GUIDED_ROUTES.length} profile destination nodes map to their building`,
+    VERIFIED_GUIDED_ROUTES.every((route) => {
       const matchingBuildings = buildingByCanonical.get(norm(route.destination_name)) || [];
       const matchingNodes = nodesByKey.get(route.destination_node_key) || [];
       return matchingBuildings.length === 1 && matchingNodes.length === 1 &&
@@ -261,10 +271,10 @@ function verifyBackend(scope, buildings, nodes, edges) {
   const dangling = nodes.filter((n) => n.building_id != null && !bIds.has(Number(n.building_id)));
   check(scope, `no route node points at a missing building (dangling ${dangling.length})`, dangling.length === 0);
 
-  check(scope, `route graph matches ${frozen.counts.route_nodes} frozen nodes (found ${nodes.length})`,
-    nodes.length === frozen.counts.route_nodes);
-  check(scope, `route graph matches ${frozen.counts.route_edges} frozen directed edges (found ${edges.length})`,
-    edges.length === frozen.counts.route_edges);
+  check(scope, `route graph matches ${expectedCounts.route_nodes} pinned nodes (found ${nodes.length})`,
+    nodes.length === expectedCounts.route_nodes);
+  check(scope, `route graph matches ${expectedCounts.route_edges} pinned directed edges (found ${edges.length})`,
+    edges.length === expectedCounts.route_edges);
 
   const keyById = new Map(nodes.map((n) => [Number(n.id), n.node_key]));
   let geomValid = 0;
@@ -284,8 +294,8 @@ function verifyBackend(scope, buildings, nodes, edges) {
   }
   check(scope, `all ${edges.length} edges carry valid endpoint-continuous geometry (valid ${geomValid})`,
     geomValid === edges.length);
-  check(scope, `route graph matches ${frozen.counts.reverse_pairs} frozen reverse pairs (found ${pairs})`,
-    pairs === frozen.counts.reverse_pairs);
+  check(scope, `route graph matches ${expectedCounts.reverse_pairs} pinned reverse pairs (found ${pairs})`,
+    pairs === expectedCounts.reverse_pairs);
 
   // Every active catalog destination is routable from the Guard House through
   // its configured natural node key. Sibling/legacy building nodes cannot win.
@@ -300,13 +310,13 @@ function verifyBackend(scope, buildings, nodes, edges) {
     walk_time_seconds: Number(e.walk_time_seconds) || 0,
     is_accessible: Number(e.is_accessible)
   }));
-  const routable = GUIDED_VR_ROUTES.filter((route) => {
+  const routable = VERIFIED_GUIDED_ROUTES.filter((route) => {
     const result = findShortestPath({ nodes: pfNodes, edges: pfEdges,
       startKey: 'main-gate', endKey: route.destination_node_key });
     return result.success && result.nodes.length >= 2;
   }).length;
-  check(scope, `25/25 active destinations are routable from main-gate (routable ${routable})`,
-    routable === GUIDED_VR_ROUTES.length);
+  check(scope, `${VERIFIED_GUIDED_ROUTES.length}/${VERIFIED_GUIDED_ROUTES.length} profile destinations are routable from main-gate (routable ${routable})`,
+    routable === VERIFIED_GUIDED_ROUTES.length);
 }
 
 (async () => {
@@ -393,13 +403,13 @@ function verifyBackend(scope, buildings, nodes, edges) {
       if (readable) {
         verifyBackend('supabase', sbB, sbN, sbE);
         check('cross-backend',
-          'both backends contain every active destination natural building name',
-          GUIDED_VR_ROUTES.every((route) =>
+          `both backends contain every ${VERIFIED_GUIDED_ROUTES.length} profile destination natural building name`,
+          VERIFIED_GUIDED_ROUTES.every((route) =>
             myB.filter((building) => norm(building.name) === norm(route.destination_name)).length === 1 &&
             sbB.filter((building) => norm(building.name) === norm(route.destination_name)).length === 1));
         check('cross-backend',
-          'both backends contain every configured natural destination node key',
-          GUIDED_VR_ROUTES.every((route) =>
+          `both backends contain every ${VERIFIED_GUIDED_ROUTES.length} profile natural destination node key`,
+          VERIFIED_GUIDED_ROUTES.every((route) =>
             myN.filter((node) => node.node_key === route.destination_node_key).length === 1 &&
             sbN.filter((node) => node.node_key === route.destination_node_key).length === 1));
       }
@@ -408,19 +418,12 @@ function verifyBackend(scope, buildings, nodes, edges) {
     /* ---------------- static migration checks ---------------- */
     say('\nstatic migration checks (this probe applies NO SQL):');
     const dir = path.join(__dirname, '..', 'database', 'supabase');
-    // Owner-applied 0027 postdates and does not extend the historical 0001-0020
-    // data-freeze sequence asserted by this baseline probe.
-    const sqlFiles = fs.readdirSync(dir)
-      .filter((f) => f.endsWith('.sql') && f !== '0027_route_edge_geometry_metrics.sql')
-      .sort();
-    const ownerSqlFiles = sqlFiles.filter((f) => ![
-      '0021_minimal_instructor_oauth_registration.sql',
-      '0022_user_presence.sql',
-      '0023_directional_route_edge_geometry.sql',
-      '0024_vr_hotspot_guest_visibility.sql',
-      '0025_event_audience.sql',
-      '0026_admin_instructor_profile_integrity.sql'
-    ].includes(f));
+    // This assertion pins the historical 0001-0020 sequence only; later source
+    // migrations are validated by the current migration inventory gate.
+    const allSqlFiles = fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
+    const sqlFiles = allSqlFiles
+      .filter((f) => Number((f.match(/^(\d{4})/) || [])[1]) <= 20);
+    const ownerSqlFiles = sqlFiles;
     const m18 = '0018_cas_building_baseline.sql';
     const m18Path = path.join(dir, m18);
     const m18Exists = fs.existsSync(m18Path);
@@ -428,7 +431,7 @@ function verifyBackend(scope, buildings, nodes, edges) {
     check('static', '0019_be5_selected_demo_parity.sql is declared for owner review',
       sqlFiles.some((f) => f === '0019_be5_selected_demo_parity.sql'));
     check('static', '0023_directional_route_edge_geometry.sql is declared owner-applied',
-      sqlFiles.some((f) => f === '0023_directional_route_edge_geometry.sql'));
+      allSqlFiles.some((f) => f === '0023_directional_route_edge_geometry.sql'));
     check('static', `route-data freeze migration source list is contiguous 0001-0020 (20 files, found ${ownerSqlFiles.length})`,
       ownerSqlFiles.length === 20 &&
       ownerSqlFiles.every((file, index) => file.startsWith(String(index + 1).padStart(4, '0') + '_')) &&
