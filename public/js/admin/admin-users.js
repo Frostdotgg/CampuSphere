@@ -43,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let serverClockOffsetMs = 0;
   let presenceRequestInFlight = false;
   let presencePollTimer = null;
+  const failedProfileImages = new Set();
 
   // ---- Utility: Refresh Lucide icons (M12.P1-R6 guard) ----
   // Every call site below used to invoke `lucide.createIcons()` directly. When
@@ -125,6 +126,31 @@ document.addEventListener('DOMContentLoaded', () => {
     return ((f[0] || '') + (l[0] || '')).toUpperCase();
   }
 
+  function showProfileImage(avatar, url) {
+    if (!url || failedProfileImages.has(url)) return;
+
+    const fallback = avatar.firstElementChild;
+    const image = document.createElement('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.referrerPolicy = 'no-referrer';
+    image.className = 'absolute';
+    image.style.inset = '0';
+    image.style.opacity = '0';
+    image.addEventListener('load', () => {
+      image.style.opacity = '';
+      fallback.remove();
+    }, { once: true });
+    image.addEventListener('error', () => {
+      // Avoid retrying a failed URL on every presence poll or filter change.
+      if (image.isConnected) failedProfileImages.add(url);
+      image.remove();
+    }, { once: true });
+    avatar.appendChild(image);
+    image.src = url;
+  }
+
   // ---- Render Table ----
   function renderTable() {
     const filtered = allUsers.filter(u => {
@@ -171,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <td>
           <div class="flex items-center gap-3">
             <div class="ui-avatar h-9 w-9 shrink-0">
-              <div class="ui-avatar-fallback text-xs font-semibold">${escapeHtml(getInitials(u.first_name, u.last_name))}</div>
+              <div class="ui-avatar-fallback text-xs font-semibold" aria-hidden="true">${escapeHtml(getInitials(u.first_name, u.last_name))}</div>
             </div>
             <span class="text-sm font-medium">${escapeHtml(u.first_name + ' ' + u.last_name)}</span>
           </div>
@@ -197,6 +223,11 @@ document.addEventListener('DOMContentLoaded', () => {
         </td>
       </tr>
     `).join('');
+
+    filtered.forEach((user, index) => {
+      const avatar = userTableBody.rows[index].querySelector('.ui-avatar');
+      showProfileImage(avatar, user.profile_image_url);
+    });
 
     refreshIcons();
     bindRowActions();
@@ -496,9 +527,13 @@ document.addEventListener('DOMContentLoaded', () => {
           // Update local array
           const idx = allUsers.findIndex(u => u.id === parseInt(userId));
           if (idx !== -1) {
-            // CRUD responses intentionally do not carry presence data; keep
-            // the current snapshot until the next single batched refresh.
-            allUsers[idx] = { ...json.user, last_seen_at: allUsers[idx].last_seen_at || null };
+            // The Users page supplies the photo and presence fields.
+            const current = allUsers[idx];
+            allUsers[idx] = {
+              ...json.user,
+              last_seen_at: current.last_seen_at || null,
+              profile_image_url: current.profile_image_url || null
+            };
           }
           renderTable();
           updateStatCards();

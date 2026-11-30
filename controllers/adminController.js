@@ -16,6 +16,7 @@ const routeAvailability = require('../services/routeAvailability');
 const adminAnalyticsService = require('../services/adminAnalyticsService');
 const presenceService = require('../services/userPresenceService');
 const { presenceSnapshot, isUserOnline } = require('../utils/userPresence');
+const { normalizeGoogleProfileImageUrl } = require('../utils/googleProfileImage');
 const { logServerError } = require('../utils/serverLog');
 const {
   LEGACY_SCHOOL_DESCRIPTION,
@@ -127,7 +128,7 @@ exports.users = async (req, res) => {
       // users.updated_at.
       const [rows] = await db.query(
         'SELECT u.id, u.username, u.email, u.role, u.department_code, u.first_name, u.last_name, ' +
-        'u.created_at, p.last_seen_at AS presence_last_seen_at ' +
+        'u.created_at, u.profile_image_url, p.last_seen_at AS presence_last_seen_at ' +
         'FROM users u LEFT JOIN user_presence p ON p.user_id = u.id ' +
         'ORDER BY u.created_at DESC'
       );
@@ -150,6 +151,7 @@ exports.users = async (req, res) => {
     );
     users = users.map((user) => ({
       ...user,
+      profile_image_url: normalizeGoogleProfileImageUrl(user.profile_image_url),
       last_seen_at: presenceById.get(Number(user.id))?.lastSeenAt || null
     }));
     const onlineCount = users.reduce((count, user) =>

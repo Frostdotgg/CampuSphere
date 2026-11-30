@@ -239,6 +239,54 @@ async function run(){
    check(mode+' role change clears department and revokes session',()=>{assert.equal(roleUpdate.status,200);assert.equal(roleUpdate.body.user.role,'guest');assert.equal(roleUpdate.body.user.department_code,null);});
    const oldRoleSession=await request('/admin/news',roleSession.jar);
    check(mode+' old role session cannot reach editor',()=>assert.equal(oldRoleSession.status,401));
+
+   const googlePhoto = 'https://lh3.googleusercontent.com/fixture-avatar?sz=96';
+   const profile = f.state.tables.users.find(user => user.id === 4);
+   Object.assign(profile, {profile_image_url:googlePhoto, oauth_provider:'google', oauth_subject:'fixture-google-subject'});
+   f.state.tables.users.find(user => user.id === 2).profile_image_url = 'https://photos.example.invalid/avatar.jpg';
+   const usersPage = await request('/admin/users', admin);
+   function readUsersData(page) {
+     assert.equal(page.status, 200);
+     const data = page.text.match(/id="users-data-json"[^>]*>([\s\S]*?)<\/script>/);
+     assert(data, 'Users page includes table data');
+     return JSON.parse(data[1]);
+   }
+   check(mode+' Users page includes only validated Google photos', () => {
+     const rows = readUsersData(usersPage);
+     assert.equal(rows.find(user => user.id === profile.id).profile_image_url, googlePhoto);
+     assert.equal(rows.find(user => user.id === 2).profile_image_url, null);
+     assert.equal(rows.find(user => user.id === 3).profile_image_url, null);
+     for (const user of rows) {
+       assert(!('password' in user));
+       assert(!('oauth_subject' in user));
+       assert(!('oauth_provider' in user));
+     }
+   });
+   for (const id of [null, 2, 3, 4, 5]) {
+     const access = id === null ? {} : (await login(id)).jar;
+     const blockedPage = await request('/admin/users', access);
+     check(mode+' restricted account gets no Users page avatar data '+id, () => {
+       assert.equal(blockedPage.status, id === null ? 401 : 403);
+       assert(!blockedPage.text.includes(googlePhoto));
+       assert(!blockedPage.text.includes('users-data-json'));
+     });
+   }
+   const promoted = await request('/admin/api/users/'+profile.id, {
+     ...admin, method:'PUT', body:{
+       first_name:profile.first_name, last_name:profile.last_name, email:profile.email,
+       role:'admin', department_code:null, password:''
+     }
+   });
+   const reloaded = await request('/admin/users', admin);
+   check(mode+' promotion preserves the same Google photo after reload', () => {
+     assert.equal(promoted.status, 200);
+     assert.equal(promoted.body.user.role, 'admin');
+     assert(!('profile_image_url' in promoted.body.user));
+     const row = readUsersData(reloaded).find(user => user.id === profile.id);
+     assert.equal(row.role, 'admin');
+     assert.equal(row.profile_image_url, googlePhoto);
+   });
+
    const deniedPages=['/admin/users','/admin/faqs','/admin/logs','/admin/settings','/admin/vr','/admin/campus-map'];for(const p of deniedPages){const response=await request(p,admin);check(mode+' full admin retains '+p,()=>assert.equal(response.status,200));}
    check(mode+' fixed mutation audit/privacy',()=>{assert(f.state.audits.some(a=>a.actor_role==='department-admin'&&a.action==='admin.news.create'));assert(f.state.audits.filter(a=>a.event_type==='admin_mutation').every(a=>!['Fixture text','Private event canary','CAMPUS-FIXTURE'].some(canary=>JSON.stringify(a).includes(canary))));});
   }finally{await new Promise(r=>storeClear(f.store,r));await new Promise(r=>server.close(r));}

@@ -231,7 +231,7 @@ async function listAllUsersForAdmin() {
   const sb = client();
   const { data, error } = await sb
     .from(USERS)
-    .select('id, username, email, role, department_code, first_name, last_name, created_at')
+    .select('id, username, email, role, department_code, first_name, last_name, created_at, profile_image_url')
     .order('created_at', { ascending: false });
   ensureNoError(error, 'listAllUsersForAdmin');
   return Array.isArray(data) ? data : [];

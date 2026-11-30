@@ -151,7 +151,7 @@ check('admin query', 'Supabase and MySQL admin paths use one batched presence re
   /LEFT JOIN user_presence/.test(adminController) &&
   !/forEach[\s\S]{0,300}listUserPresence/.test(adminController));
 check('admin query', 'user-list projection excludes password and other sensitive fields',
-  /async function listAllUsersForAdmin\(\) \{[\s\S]*?\.select\('id, username, email, role, department_code, first_name, last_name, created_at'\)/.test(repository) &&
+  /async function listAllUsersForAdmin\(\) \{[\s\S]*?\.select\('id, username, email, role, department_code, first_name, last_name, created_at, profile_image_url'\)/.test(repository) &&
   /SELECT u\.id, u\.username, u\.email, u\.role, u\.department_code, u\.first_name, u\.last_name/.test(adminController) &&
   !/SELECT u\.\*/.test(adminController));
 check('admin UI', 'labels, filters, and missing timestamps use Online/Offline/Never',

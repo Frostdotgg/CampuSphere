@@ -133,9 +133,12 @@ check('CSP allows Google only as an image origin',
   !/connectSrc:\s*\[[^\]]*googleusercontent\.com/.test(securityHeaders));
 check('privacy notice names the Google profile picture URL',
   /Google Account profile picture URL/i.test(privacy) && /profile picture URL/i.test(privacy));
-check('service worker cache advances and still precaches profile-script.js',
-/CACHE_VERSION\s*=\s*'v45'/.test(serviceWorker) &&
-  serviceWorker.includes("'/js/profile-script.js'"));
+// v30 first shipped the Google photo client. Later shell generations must
+// retain that asset without being pinned to a historical version.
+const cacheVersion = Number(serviceWorker.match(/\bCACHE_VERSION\s*=\s*'v(\d+)'/)?.[1]);
+const precacheUrls = serviceWorker.match(/\bPRECACHE_URLS\s*=\s*\[([^\]]*)\]/)?.[1];
+check('service worker keeps profile-script.js in the current shell precache',
+  cacheVersion >= 30 && precacheUrls?.includes("'/js/profile-script.js'"));
 
 console.log(`\n${failures.length ? 'GOOGLE PROFILE IMAGE PROBE FAILED' : 'GOOGLE PROFILE IMAGE PROBE PASSED'} (${checks - failures.length}/${checks})`);
 if (failures.length) process.exitCode = 1;

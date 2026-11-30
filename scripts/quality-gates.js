@@ -9917,8 +9917,8 @@ const EXPECTED_CURRENT_PACKAGE_INVENTORY = Object.freeze({
    even when the current evidence row has not yet been synchronized. */
 const EXPECTED_LIVE_PACKAGE_INVENTORY = Object.freeze({
   files: 217,
-  bytes: '8,670,796',
-  sha256: '5d5f377c668ea97eebdcac54b3726755814be5ee09b8c807a5c1498d5546fe07',
+  bytes: '8,672,253',
+  sha256: '1cc20ecdd205288ec7c491c1b2281fb349c71c9046a28066c4823e6f59261f2e',
 });
 
 /** PURE: compare a manifest with this gate's independent exact-byte pin. */
